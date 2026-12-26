@@ -42,8 +42,9 @@ export class Bookcase {
     this.lampBtn = mk(onLight); this.layout();
   }
   layout() {
-    const vw = document.documentElement.clientWidth, k = this.k = vw >= 1240 ? 3 : 2, W0 = this.W = Math.ceil(vw / k), wide = W0 > 300, col = wide ? 16 : 6, B = Math.min(W0 - col * 2, 400), x0 = Math.floor((W0 - B) / 2), CORN = wide ? 46 : 38, ROW = 216, LOW = 122, SH = 9;
-    const rows = [[]]; let run = 0; this.books.forEach((b, i) => { if (run + b.width > B) { rows.push([]); run = 0; } rows.at(-1).push(i); run += b.width; });
+    const vw = document.documentElement.clientWidth, k = this.k = vw >= 1240 ? 3 : 2, W0 = this.W = Math.ceil(vw / k), wide = W0 > 300, col = wide ? 16 : 6, B = Math.min(W0 - col * 2, 432), x0 = Math.floor((W0 - B) / 2), CORN = wide ? 46 : 38, ROW = 216, LOW = 122, SH = 9;
+    const cut = (max) => { const rows = [[]]; let run = 0; this.books.forEach((b, i) => { if (run + b.width > max) { rows.push([]); run = 0; } rows.at(-1).push(i); run += b.width; }); return rows; };
+    const need = cut(B).length; let even = B; while (even > 1 && cut(even - 1).length === need) even--; const rows = cut(even);   // no more shelves than it takes, and none left with one stray book
     const ys = []; let y = CORN; for (const _ of rows) { y += ROW; ys.push(y); y += SH; } const lowY = y + LOW; y = lowY + SH; const cab = wide ? 62 : 40; this.HH = y + cab;
     const p = new Pen(W0, this.HH), rand = rnd(21); this.back = p;
     // the bays: the middle one is the papers', the ones beside it run off the page

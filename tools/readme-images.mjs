@@ -33,8 +33,8 @@ async function stills() {
 async function phoneAndCovers() {
   const { js, size, webp, open } = await camera();
   await size(390, 844, 2); await open(); await webp("phone-shelf"); await open("#caipora"); await webp("phone-desk");
-  await size(1440, 1000); await open();
-  await js(`const {PAPERS}=await import("/js/papers.js"),{cover}=await import("/js/covers.js"),{spine}=await import("/js/bindings.js");const d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:99;background:#140a06;display:grid;grid-template-columns:repeat(4,auto);justify-content:space-evenly;align-content:space-evenly;align-items:end";PAPERS.forEach((p,i)=>{const n=cover(p,i,spine(p,i).height);n.style.cssText="width:"+n.width*2+"px;image-rendering:pixelated;box-shadow:0 8px 18px #000";d.append(n)});document.body.append(d);await wait(300)`); await webp("covers");
+  await size(1720, 1000); await open();
+  await js(`const {PAPERS}=await import("/js/papers.js"),{cover}=await import("/js/covers.js"),{spine}=await import("/js/bindings.js");const d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:99;background:#140a06;display:grid;grid-template-columns:repeat(5,auto);justify-content:space-evenly;align-content:space-evenly;align-items:end";PAPERS.forEach((p,i)=>{const n=cover(p,i,spine(p,i).height);n.style.cssText="width:"+n.width*2+"px;image-rendering:pixelated;box-shadow:0 8px 18px #000";d.append(n)});document.body.append(d);await wait(300)`); await webp("covers");
 }
 
 // a book leaves the shelf, opens and turns a page: the animations run five times slower, and the film is sped back up

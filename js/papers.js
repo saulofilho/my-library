@@ -24,5 +24,12 @@ export const PAPERS = [
   { id: "synth-firmware", name: "SYNTH-FIRMWARE", title: "A Firmware Method Packaged for a Coding Agent, and a Test of Its Rules", pages: 5, words: 3945, repo: "synth-firmware", pdf: "synth-firmware-paper.pdf",
     about: { en: "Tests a coding plugin's rules about a chip against the real compiler, finds two of them too broad, and corrects them.", pt: "Testa as regras de um plugin sobre um chip contra o compilador real, descobre que duas eram amplas demais e as corrige." },
     gold: { en: "24 functions, 24 pins. The real compiler refuses the 12 red ones and accepts the 12 green ones.", pt: "24 funções, 24 pinos. O compilador real recusa as 12 vermelhas e aceita as 12 verdes." } },
+  { id: "prompt-ptbr", name: "PROMPT PT-BR", title: "“Quando” custa menos que “qd”: contagem de tokens de prompts em português brasileiro", pages: 9, words: 3390, repo: "prompt-engineering-ptbr", path: "docs/paper/", pdf: "prompt-ptbr-paper.pdf", lang: "pt-BR",
+    about: { en: "Counts what twelve prompts cost in tokens, in Portuguese and in English, and finds that dropping accents or abbreviating saves nothing. In Portuguese.", pt: "Conta quanto doze prompts custam em tokens, em português e em inglês, e mostra que tirar acentos ou abreviar não economiza nada." },
+    gold: { en: "20 words and their short forms, one bright bar per token. “Quando” is one piece; “qd” breaks in two.", pt: "20 palavras e suas abreviações, uma barra clara por token. “Quando” é uma peça só; “qd” quebra em duas." } },
+  { id: "spectral-relief", name: "SPECTRAL RELIEF", title: "The Dots Move, the Tone Stays: An Integer Port of a Printed Spectrogram", pages: 4, words: 2471, repo: "spectral-relief", path: "docs/paper/", pdf: "spectral-relief-paper.pdf",
+    about: { en: "Draws the same mountains of sound with floats and with integers, and measures what survives: the dots move, the tone stays.", pt: "Desenha as mesmas montanhas de som com ponto flutuante e com inteiros, e mede o que se mantém: os pontos mudam, o tom fica." },
+    gold: { en: "Ridges of sound from one measured frame, as the integer version drew them: low notes at one end, high at the other, the past behind.", pt: "Cristas de som de um quadro medido, como a versão com inteiros as desenhou: graves numa ponta, agudos na outra, o passado atrás." } },
 ];
 export const site = (b) => `https://saulofilho.github.io/${b.repo}/`;
+export const paper = (b) => site(b) + (b.path ?? "paper/");   // where the paper's own page lives

@@ -1,7 +1,7 @@
 // The book on the desk: it flies from its place on the shelf, the leather cover opens, and every page turns.
 import { cover, marble, desk } from "./covers.js";
 import { spine } from "./bindings.js";
-import { site } from "./papers.js";
+import { site, paper } from "./papers.js";
 
 const calm = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
 const el = (tag, cls, ...kids) => { const n = document.createElement(tag); if (cls) n.className = cls; n.append(...kids); return n; };
@@ -57,7 +57,7 @@ export class Reader {
   }
   plate(p) {
     const t = this.t, n = el("div", "plate"), h = el("h2", "", p.name), s = el("p", "sub", p.title); h.id = "book-name"; if (p.lang) s.lang = p.lang;
-    const go = el("p", "go", link(site(p) + "paper/", t("read")), link(site(p) + "paper/" + p.pdf, "PDF"), link(site(p), t("project"))); n.append(h, s, el("p", "", p.about[t.lang()]), el("p", "gild", p.gold[t.lang()]), go); return n;
+    const go = el("p", "go", link(paper(p), t("read")), link(paper(p) + p.pdf, "PDF"), link(site(p), t("project"))); n.append(h, s, el("p", "", p.about[t.lang()]), el("p", "gild", p.gold[t.lang()]), go); return n;
   }
   relabel() { if (!this.open) return; const o = this.book.querySelector(".plate"); o.replaceWith(this.plate(this.paper)); this.fit(); this.status(); }
 

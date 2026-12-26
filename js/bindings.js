@@ -29,6 +29,12 @@ const curveOf = (n, h) => { const f = D.filter, lo = Math.min(...f), hi = Math.m
 export function mouth(p, x, y, w, h, c) { let v0; curveOf(w, h).forEach((v, i) => { const a = Math.min(v0 ?? v, v); p.r(x + i, y + a, 1, Math.abs(v - (v0 ?? v)) + 1, c); v0 = v; }); }
 export function ring(p, cx, cy, r, c) { for (let a = 0; a < 6.3; a += .5 / r) p.r(Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r), 1, 1, c); }
 
+// the measured ridges, the far ones first, each hiding what lies behind it; at(t 0..1 along, up 0..1, layer) gives the pixel
+export function ridges(p, count, every, at, n, ground, flat = true) {
+  const lift = (r, i) => { const f = i * (r.length - 1), k = Math.floor(f), v = r[k] + ((r[k + 1] ?? r[k]) - r[k]) * (f - k); return Math.max(0, r[0] - v) / 70; };
+  for (let z = Math.min(count, Math.ceil(D.ridges.length / every)) - 1; z >= 0; z--) { const r = D.ridges[z * every]; let last; for (let i = 0; i < n; i++) { const t = i / (n - 1), [x, y] = at(t, lift(r, t), z), [bx, by] = at(t, 0, z), v = flat ? x : y; flat ? p.r(x, y, bx - x + 2, 1, ground) : p.r(x, y, 1, by - y + 2, ground); const from = Math.min(last ?? v, v), len = Math.abs((last ?? v) - v) + 1; flat ? p.r(from, y, len, 1, z ? GOLD : PALE) : p.r(x, from, 1, len, z ? GOLD : PALE); last = v; } }
+}
+
 const SKIN = {
   "acid-engineer": ["#7d5514", (p, a, b) => {
     const m = p.w >> 1; ring(p, m, a + 14, 13, PALE); p.r(m - 6, a + 7, 2, 5, PALE); p.r(m + 5, a + 7, 2, 5, PALE); mouth(p, m - 8, a + 17, 17, 6, PALE);
@@ -70,6 +76,12 @@ const SKIN = {
     for (let i = 0; i < 24; i++) { const l = i < 12, y = y0 + 5 + (l ? i : 23 - i) * 9; p.r(l ? 16 : 28, y, 3, 5, R.has(i) ? "#8f1f12" : "#3a5a35"); }
     p.down("SYNTH-FIRMWARE", 4, a + 10, "#2a1a12");
   }],
+  "prompt-ptbr": ["#46203f", (p, a, b) => {   // each row a word, then its short form; a gap is a cut between tokens
+    const g = Math.floor((b - a - 4) / 20); p.r(17, a + 2, 1, b - a - 4, DULL);
+    D.pairs.forEach(([full, short], j) => { const y = a + 4 + j * g, bar = (cuts, x, c, u) => { for (const n of cuts) { p.r(x, y, n * u, 3, c); x += n * u + 1; } }; bar(full, 20, DULL, 1); bar(short, p.w - 16, PALE, 3); });
+    p.down("PROMPT PT-BR", 4, a + 16, GOLD);
+  }],
+  "spectral-relief": ["#33434f", (p, a, b) => { ridges(p, 4, 6, (t, up, z) => [p.w - 5 - Math.round(z * 2.5) - Math.round(up * 9), a + 1 + t * (b - a - 3)], b - a - 2, "#33434f"); p.down("SPECTRAL RELIEF", 3, a + 5, PALE); }],
 };
 // a paper without its own tooling yet still gets a proper binding
 const PLAIN = ["#3a2418", (p, a, b) => { const m = p.w >> 1; p.down(p.name.slice(0, Math.floor((b - a - 12) / 8)), m - 5, a + 8, GOLD); }];
