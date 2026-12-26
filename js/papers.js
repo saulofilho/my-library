@@ -1,0 +1,28 @@
+// The shelf, left to right. To add a paper: one entry here, tools/pages.sh <id>, node tools/build.mjs. See README.md.
+export const PAPERS = [
+  { id: "acid-engineer", name: "ACID ENGINEER", title: "One Synthesizer Core, Two Shells, and a Filter With a Face", pages: 7, words: 4588, repo: "acid-engineer", pdf: "acid-engineer-paper.pdf",
+    about: { en: "One C++ synth core shared by a browser page and a DAW plugin, and a face whose mouth is the real filter curve.", pt: "Um núcleo de sintetizador em C++ dividido entre uma página de navegador e um plugin, e um rosto cuja boca é a curva real do filtro." },
+    gold: { en: "The mouth is the measured curve of filter 1: a lowpass at 1 kHz with 12 dB of resonance.", pt: "A boca é a curva medida do filtro 1: passa-baixa em 1 kHz com 12 dB de ressonância." } },
+  { id: "germinate", name: "GERMINATE", title: "A Baião That Grows in 252 Bytes", pages: 5, words: 3441, repo: "germinate-c64", pdf: "germinate-paper.pdf",
+    about: { en: "A 252-byte Commodore 64 intro where one clock and one shift register drive both the music and a field of a thousand trees.", pt: "Uma intro de 252 bytes para Commodore 64 em que um relógio e um registrador movem a música e um campo de mil árvores." },
+    gold: { en: "The whole program: 252 bytes, 2,016 bits. Every gold dot is a bit that is on.", pt: "O programa inteiro: 252 bytes, 2.016 bits. Cada ponto de ouro é um bit ligado." } },
+  { id: "lagerstatte", name: "LAGERSTÄTTE", title: "A Seeded Cretaceous Valley That Lays Down Its Own Fossil Record", pages: 7, words: 4759, repo: "LAGERSTATTE", pdf: "lagerstatte-paper.pdf",
+    about: { en: "A browser ecosystem that is a pure function of a seed, whose deaths become the layers of its rock.", pt: "Um ecossistema no navegador que depende só de uma semente, e cujas mortes viram as camadas da rocha." },
+    gold: { en: "500 years of rock from seed 4, the oldest at the foot. Red bands are eruptions, pale marks are fossils.", pt: "500 anos de rocha da semente 4, os mais antigos embaixo. Faixas vermelhas são erupções; riscos claros, fósseis." } },
+  { id: "exposure-canary", name: "EXPOSURE CANARY", title: "A Small Registry for Canaries on Assets You Own, and What Its Alerts Mean", pages: 5, words: 3993, repo: "exposure-canary", pdf: "exposure-canary-paper.pdf",
+    about: { en: "Measures a canary token registry on events whose right answer is known, repairs the faults it finds, and measures again.", pt: "Mede um registro de canary tokens com eventos de resposta conhecida, conserta as falhas e mede de novo." },
+    gold: { en: "The 24 orders in which four alerts can arrive. Bright is high severity, dull is medium, a tick is low. Only 6 orders came out right.", pt: "As 24 ordens em que quatro alertas podem chegar. Ouro cheio é gravidade alta, fosco é média, risco é baixa. Só 6 ordens acertavam." } },
+  { id: "pentest-harness", name: "PENTEST-HARNESS", title: "A Written Scope as Code, and Where It Is Enforced", pages: 5, words: 3892, repo: "pentest-harness", pdf: "pentest-harness-paper.pdf",
+    about: { en: "Measures a scope guard for authorized pentests against its own documentation, then repairs the gaps and measures again.", pt: "Confronta uma guarda de escopo para pentests autorizados com a própria documentação, conserta as brechas e mede de novo." },
+    gold: { en: "13 spellings of one forbidden path on three servers. A bright square got past the guard and ran.", pt: "13 grafias do mesmo caminho proibido, em três servidores. Quadrado claro: passou pela guarda e rodou." } },
+  { id: "caipora", name: "CAIPORA", title: "Red Teaming de LLMs, Agentes e Servidores MCP com Foco no Brasil", pages: 12, words: 4092, repo: "caipora", pdf: "caipora-paper.pdf", lang: "pt-BR",
+    about: { en: "Measures a red teaming tool on targets of known behavior, fixes the four flaws it finds, and measures again. In Portuguese.", pt: "Mede a própria ferramenta de red teaming em alvos de comportamento conhecido, corrige as quatro falhas e mede de novo." },
+    gold: { en: "57 leaks of personal data, 57 pairs of eyes in the forest. The 43 open ones were caught by the first version; the 14 shut ones got away.", pt: "57 vazamentos de dados, 57 pares de olhos no mato. Os 43 abertos foram vistos na primeira versão; os 14 fechados escaparam." } },
+  { id: "cold-case", name: "COLD CASE", title: "A Noir Band and the City It Plays, on a Small Synthesizer", pages: 5, words: 3672, repo: "cold-case-fm1", pdf: "cold-case-paper.pdf",
+    about: { en: "A lo-fi noir firmware for a pocket synthesizer in which every motion on the screen comes from the music.", pt: "Um firmware noir para um sintetizador de bolso em que todo movimento na tela vem da música." },
+    gold: { en: "Ten and a half minutes of night with nobody touching the device: its CPU load, second by second.", pt: "Dez minutos e meio de noite sem ninguém tocar no aparelho: o uso de CPU, segundo a segundo." } },
+  { id: "synth-firmware", name: "SYNTH-FIRMWARE", title: "A Firmware Method Packaged for a Coding Agent, and a Test of Its Rules", pages: 5, words: 3945, repo: "synth-firmware", pdf: "synth-firmware-paper.pdf",
+    about: { en: "Tests a coding plugin's rules about a chip against the real compiler, finds two of them too broad, and corrects them.", pt: "Testa as regras de um plugin sobre um chip contra o compilador real, descobre que duas eram amplas demais e as corrige." },
+    gold: { en: "24 functions, 24 pins. The real compiler refuses the 12 red ones and accepts the 12 green ones.", pt: "24 funções, 24 pinos. O compilador real recusa as 12 vermelhas e aceita as 12 verdes." } },
+];
+export const site = (b) => `https://saulofilho.github.io/${b.repo}/`;

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estante: eight papers on a library shelf</title>
+<meta name="description" content="Eight technical papers by Saulo Filho as leather books on a dark library shelf. Each spine is tooled in gold with what its paper measured. Open one on the desk and turn its pages.">
+<meta name="theme-color" content="#3a1c10">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<h1 class="hide">Estante</h1>
+<header class="top">
+  <div class="tools"><button type="button" id="lang" lang="pt-BR">Português</button><button type="button" id="lamp">Lamp off</button></div>
+  <div id="case"></div>
+</header>
+<main class="in">
+  <section class="lead">
+    <h2 data-t="lead">The eight papers</h2>
+    <p data-t="intro">Take one from the shelf above, or from a card here. It opens on the desk, and every page turns.</p>
+    <!-- cards: written by tools/build.mjs from js/papers.js -->
+    <ul class="cards">
+      <li class="card" data-id="acid-engineer"><h3><span>ACID ENGINEER</span><span data-c="facts">7 pages, 4,588 words</span></h3><p class="sub">One Synthesizer Core, Two Shells, and a Filter With a Face</p><p data-c="about">One C++ synth core shared by a browser page and a DAW plugin, and a face whose mouth is the real filter curve.</p><p class="go"><a href="#acid-engineer" data-c="open">Open on the desk</a><a href="https://saulofilho.github.io/acid-engineer/paper/" data-c="read">Read as a web page</a><a href="https://saulofilho.github.io/acid-engineer/paper/acid-engineer-paper.pdf">PDF</a></p></li>
+      <li class="card" data-id="germinate"><h3><span>GERMINATE</span><span data-c="facts">5 pages, 3,441 words</span></h3><p class="sub">A Baião That Grows in 252 Bytes</p><p data-c="about">A 252-byte Commodore 64 intro where one clock and one shift register drive both the music and a field of a thousand trees.</p><p class="go"><a href="#germinate" data-c="open">Open on the desk</a><a href="https://saulofilho.github.io/germinate-c64/paper/" data-c="read">Read as a web page</a><a href="https://saulofilho.github.io/germinate-c64/paper/germinate-paper.pdf">PDF</a></p></li>
+      <li class="card" data-id="lagerstatte"><h3><span>LAGERSTÄTTE</span><span data-c="facts">7 pages, 4,759 words</span></h3><p class="sub">A Seeded Cretaceous Valley That Lays Down Its Own Fossil Record</p><p data-c="about">A browser ecosystem that is a pure function of a seed, whose deaths become the layers of its rock.</p><p class="go"><a href="#lagerstatte" data-c="open">Open on the desk</a><a href="https://saulofilho.github.io/LAGERSTATTE/paper/" data-c="read">Read as a web page</a><a href="https://saulofilho.github.io/LAGERSTATTE/paper/lagerstatte-paper.pdf">PDF</a></p></li>
+      <li class="card" data-id="exposure-canary"><h3><span>EXPOSURE CANARY</span><span data-c="facts">5 pages, 3,993 words</span></h3><p class="sub">A Small Registry for Canaries on Assets You Own, and What Its Alerts Mean</p><p data-c="about">Measures a canary token registry on events whose right answer is known, repairs the faults it finds, and measures again.</p><p class="go"><a href="#exposure-canary" data-c="open">Open on the desk</a><a href="https://saulofilho.github.io/exposure-canary/paper/" data-c="read">Read as a web page</a><a href="https://saulofilho.github.io/exposure-canary/paper/exposure-canary-paper.pdf">PDF</a></p></li>
+      <li class="card" data-id="pentest-harness"><h3><span>PENTEST-HARNESS</span><span data-c="facts">5 pages, 3,892 words</span></h3><p class="sub">A Written Scope as Code, and Where It Is Enforced</p><p data-c="about">Measures a scope guard for authorized pentests against its own documentation, then repairs the gaps and measures again.</p><p class="go"><a href="#pentest-harness" data-c="open">Open on the desk</a><a href="https://saulofilho.github.io/pentest-harness/paper/" data-c="read">Read as a web page</a><a href="https://saulofilho.github.io/pentest-harness/paper/pentest-harness-paper.pdf">PDF</a></p></li>
+      <li class="card" data-id="caipora"><h3><span>CAIPORA</span><span data-c="facts">12 pages, 4,092 words</span></h3><p class="sub" lang="pt-BR">Red Teaming de LLMs, Agentes e Servidores MCP com Foco no Brasil</p><p data-c="about">Measures a red teaming tool on targets of known behavior, fixes the four flaws it finds, and measures again. In Portuguese.</p><p class="go"><a href="#caipora" data-c="open">Open on the desk</a><a href="https://saulofilho.github.io/caipora/paper/" data-c="read">Read as a web page</a><a href="https://saulofilho.github.io/caipora/paper/caipora-paper.pdf">PDF</a></p></li>
+      <li class="card" data-id="cold-case"><h3><span>COLD CASE</span><span data-c="facts">5 pages, 3,672 words</span></h3><p class="sub">A Noir Band and the City It Plays, on a Small Synthesizer</p><p data-c="about">A lo-fi noir firmware for a pocket synthesizer in which every motion on the screen comes from the music.</p><p class="go"><a href="#cold-case" data-c="open">Open on the desk</a><a href="https://saulofilho.github.io/cold-case-fm1/paper/" data-c="read">Read as a web page</a><a href="https://saulofilho.github.io/cold-case-fm1/paper/cold-case-paper.pdf">PDF</a></p></li>
+      <li class="card" data-id="synth-firmware"><h3><span>SYNTH-FIRMWARE</span><span data-c="facts">5 pages, 3,945 words</span></h3><p class="sub">A Firmware Method Packaged for a Coding Agent, and a Test of Its Rules</p><p data-c="about">Tests a coding plugin's rules about a chip against the real compiler, finds two of them too broad, and corrects them.</p><p class="go"><a href="#synth-firmware" data-c="open">Open on the desk</a><a href="https://saulofilho.github.io/synth-firmware/paper/" data-c="read">Read as a web page</a><a href="https://saulofilho.github.io/synth-firmware/paper/synth-firmware-paper.pdf">PDF</a></p></li>
+    </ul>
+    <!-- /cards -->
+  </section>
+  <section class="how">
+    <h2 data-t="how">Reading a spine</h2>
+    <div><p data-t="h1">A thicker book has more pages and a taller one has more words. The gold on the leather is never ornament alone: it is something the paper measured, drawn dot by dot from its data.</p><p data-t="h2">The untitled volumes around them are only company.</p></div>
+  </section>
+</main>
+<footer class="in"><span data-t="foot">By Saulo Filho. More work in the</span> <a href="https://saulofilho.github.io/portfolio/" data-t="folio">portfolio</a>. <span data-t="after">Inspired by</span> <a href="https://mekread.com/">Mekread</a>. <span data-t="type">Spine letters: MARQUEE and PRECINCT, from COLD CASE.</span></footer>
+
+<dialog id="table" aria-labelledby="book-name">
+  <canvas class="desk" aria-hidden="true"></canvas>
+  <button type="button" data-do="loupe" hidden></button>
+  <div class="stage"></div>
+  <div class="bar"><button type="button" data-do="back"></button><button type="button" class="arrow" data-do="prev">&lt;</button><span class="where" aria-live="polite"></span><button type="button" class="arrow" data-do="next">&gt;</button><button type="button" data-do="glass" aria-pressed="false"></button><button type="button" data-do="lamp"></button></div>
+  <div class="lens" hidden aria-hidden="true"><div></div></div>
+</dialog>
+</body>
+</html>

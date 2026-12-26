@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estante: moodboard, biblioteca clássica</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+@font-face{font-family:MARQUEE;src:url(fonts/marquee.woff)}
+@font-face{font-family:PRECINCT;src:url(fonts/precinct.woff)}
+:root{--room:#150b07;--ink:#eadbbd;--soft:#b8a27c;--gold:#e2b65c;--line:#4a2d1a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--room);color:var(--ink);font:17px/1.65 "Libre Caslon Text",Georgia,serif;overflow-x:hidden}
+.in{max-width:1180px;margin:0 auto;padding:0 24px}
+p,dl{margin:0}a{color:var(--gold);text-underline-offset:4px}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+h2{font-size:32px;line-height:1.2;font-weight:400;margin:0;text-wrap:balance}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#case{position:relative}
+#case canvas{display:block;image-rendering:pixelated}
+#case button{position:absolute;background:none;border:0;padding:0;cursor:pointer}
+.desk{background:#1b3328;border:solid #3a1c10;border-width:26px 0}
+.blotter{outline:1px solid #94692c;outline-offset:-14px;max-width:1180px;margin:0 auto;padding:52px 48px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:44px;align-items:start}
+.page{display:block;background:#fff;width:270px;height:350px;object-fit:cover;object-position:top;filter:sepia(.42) brightness(.9);box-shadow:0 14px 30px #0009}
+.blotter h2{font:400 48px/1 MARQUEE,monospace;color:var(--gold);-webkit-font-smoothing:none;overflow-wrap:anywhere}
+.t{font-size:23px;line-height:1.4;font-style:italic;margin:14px 0 22px!important;max-width:36ch}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 22px;max-width:60ch}
+dt{color:#a9bba6}dd{margin:0}
+.bar{display:flex;gap:18px 28px;flex-wrap:wrap;align-items:center;margin-top:26px}
+.bar button{font:inherit;color:var(--ink);background:none;border:1px solid #94692c;padding:9px 18px;cursor:pointer}
+.bar button:hover{background:#94692c;color:#150b07}
+section.s{padding-top:96px}
+.s>p{max-width:62ch;margin-top:14px}
+.mat{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:26px 18px;margin-top:30px}
+.mat figure{margin:0}.mat canvas{width:100%;display:block;image-rendering:pixelated}
+.mat figcaption{font:400 16px/1.25 PRECINCT,monospace;margin-top:10px;color:var(--soft);-webkit-font-smoothing:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+ul{list-style:none;margin:16px 0 0;padding:0}li{padding:13px 0;border-top:1px solid var(--line)}
+footer{padding-top:80px!important;padding-bottom:56px!important;color:var(--soft);font-size:14px}
+@media(max-width:860px){.blotter{grid-template-columns:1fr;padding:40px 32px;gap:30px}.two{grid-template-columns:1fr}.mat{grid-template-columns:repeat(3,minmax(0,1fr))}section.s{padding-top:72px}}
+@media(max-width:520px){.blotter h2{font-size:32px}.mat{grid-template-columns:repeat(2,minmax(0,1fr))}h2{font-size:27px}.page{width:220px;height:285px}}
+</style>
+</head>
+<body>
+<h1>Estante</h1>
+<main>
+<div id="case"></div>
+<div class="desk"><div class="blotter" id="open" aria-live="polite"></div></div>
+
+<section class="s in">
+  <h2>Materiais</h2>
+  <p>Madeira em três tons, couro escuro e um dourado só. O ouro fica reservado ao que é dado ou título, então é ele que o olho segue no escuro.</p>
+  <div class="mat" id="mat"></div>
+</section>
+
+<section class="s in two">
+  <div><h2>O que mudou</h2><ul>
+    <li>A prateleira virou um móvel inteiro: cornija entalhada, colunas caneladas, fundo de madeira e armário embaixo.</li>
+    <li>Cada paper ganhou couro próprio, com nervuras e gravação a ouro. Os dados são os mesmos.</li>
+    <li>Livros antigos sem título enchem as sobras e deixam os oito em destaque.</li>
+    <li>Globo, fóssil, gaiola e caititu de barro viraram curiosidades de gabinete.</li>
+  </ul></div>
+  <div><h2>Como a luz funciona</h2><ul>
+    <li>Focos escondidos na cornija iluminam os papers, e uma luminária de banqueiro cuida da prateleira de baixo.</li>
+    <li>A luz cai em degraus pontilhados, sem degradê liso, para continuar pixel art.</li>
+    <li>Apagada, entra o luar e só a gravação a ouro continua legível.</li>
+    <li>O livro escolhido sobe e clareia.</li>
+  </ul></div>
+</section>
+</main>
+<footer class="in">Versão anterior: <a href="v1/">estante clara, com as três direções</a>. Letras das lombadas: MARQUEE e PRECINCT, SIL OFL 1.1.</footer>
+<script type="module">
+import { Bookcase, PAPERS, swatch } from "./library.js";
+const $ = (s) => document.querySelector(s); let lit = true;
+function open(i) {
+  const b = PAPERS[i];
+  $("#open").innerHTML = `<img class="page" src="img/p1-${b.id}.png" alt="Primeira página do paper ${b.name}"><div><h2>${b.name}</h2><p class="t">${b.title}</p><dl><dt>Gravação</dt><dd>${TEXT[b.id] ?? b.from}</dd><dt>Capa</dt><dd>${b.cover}</dd><dt>Tamanho</dt><dd>${b.pages} páginas de largura, ${b.words.toLocaleString("pt-BR")} palavras de altura</dd></dl><div class="bar"><a href="https://saulofilho.github.io/${b.repo}/paper/">Ler o paper</a><button type="button" id="light">${lit ? "Apagar a luz" : "Acender a luz"}</button></div></div>`;
+  $("#light").onclick = toggle;
+}
+const TEXT = {
+  "exposure-canary": "As 24 ordens em que quatro alertas podem chegar. Ouro cheio é gravidade alta, fosco é média, risco é baixa. Só 6 ordens acertavam.",
+  "pentest-harness": "13 grafias do mesmo caminho proibido, em três servidores. Quadrado claro: passou pela guarda e rodou.",
+  germinate: "O programa inteiro. São 252 bytes, 2.016 bits, dois bytes por linha: cada ponto de ouro é um bit ligado.",
+  "synth-firmware": "24 funções, 24 pinos, a tinta sobre o pergaminho. O compilador real recusa as 12 vermelhas e aceita as 12 verdes.",
+};
+function toggle() { lit = !lit; shelf.light(lit); $("#light").textContent = lit ? "Apagar a luz" : "Acender a luz"; }
+const shelf = new Bookcase($("#case"), { onPick: open, onLight: toggle }); open(1); shelf.go();
+let w = document.documentElement.clientWidth; addEventListener("resize", () => { const n = document.documentElement.clientWidth; if (n !== w) { w = n; shelf.layout(); } });
+[["wood", "dark", "Mogno, sombra"], ["wood", "mid", "Mogno, corpo"], ["wood", "lit", "Mogno, borda"], ["gold", "#1a1516", "Ouro no couro"], ...PAPERS.map((b) => ["leather", b.skin, b.name])].forEach(([k, a, name], i) => { const f = document.createElement("figure"), c = document.createElement("figcaption"); c.textContent = name; f.append(swatch(k, a, i), c); $("#mat").append(f); });
+</script>
+</body>
+</html>
