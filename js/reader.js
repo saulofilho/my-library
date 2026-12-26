@@ -38,6 +38,10 @@ export class Reader {
     const room = Math.min((vh - 104) / h, (vw - (this.single ? 28 : 72)) / (w * (this.single ? 1 : 2))), k = this.k = Math.max(1, Math.floor(room * dpr) / dpr);
     this.w = w * k; this.h = h * k; this.T = this.art.width * k; const s = this.book.style; s.setProperty("--w", this.w + "px"); s.setProperty("--h", this.h + "px"); s.setProperty("--k", k + "px"); s.setProperty("--spine", this.T + "px"); s.setProperty("--edge", Math.min(7, 2 + this.paper.pages / 3) * k * .5 + "px");
     this.stage.classList.toggle("single", this.single); if (!this.single && this.side) this.side = this.turned * 2;
+    this.fit();
+  }
+  fit() {   // the bookplate's text shrinks until it stays inside its frame
+    const n = this.book.querySelector(".plate"); n.style.fontSize = ""; let f = parseFloat(getComputedStyle(n).fontSize); while (f > 12 && n.scrollHeight > n.clientHeight) n.style.fontSize = (f -= .5) + "px";
   }
   paint() {
     const k = innerWidth >= 1240 ? 3 : 2, spare = innerWidth > this.w * 2 + 330 && !this.single, r = desk(this.canvas, innerWidth, innerHeight, k, this.isLit(), !spare, this.holding);
@@ -55,7 +59,7 @@ export class Reader {
     const t = this.t, n = el("div", "plate"), h = el("h2", "", p.name), s = el("p", "sub", p.title); h.id = "book-name"; if (p.lang) s.lang = p.lang;
     const go = el("p", "go", link(site(p) + "paper/", t("read")), link(site(p) + "paper/" + p.pdf, "PDF"), link(site(p), t("project"))); n.append(h, s, el("p", "", p.about[t.lang()]), el("p", "gild", p.gold[t.lang()]), go); return n;
   }
-  relabel() { if (!this.open) return; const o = this.book.querySelector(".plate"); o.replaceWith(this.plate(this.paper)); this.status(); }
+  relabel() { if (!this.open) return; const o = this.book.querySelector(".plate"); o.replaceWith(this.plate(this.paper)); this.fit(); this.status(); }
 
   place(now) {   // set every leaf where `side` says
     const n = this.turned, N = this.leaves.length; this.book.style.setProperty("--shift", (this.single ? (this.side % 2 ? .5 : -.5) : n ? 0 : -.5) * this.w + "px"); this.book.classList.toggle("now", !!now || calm());
@@ -81,7 +85,8 @@ export class Reader {
   }
   async show(p, i, rect, lifted) {
     this.open = this.busy = true; this.side = 0; this.holding = false; this.build(p, i); this.d.classList.add("flying"); this.d.showModal(); this.size(); this.paint(); this.place(true); const flight = this.fly(rect); lifted?.(); await flight;
-    this.d.classList.remove("flying"); this.busy = false; if (!this.open) return; this.book.getBoundingClientRect(); this.go(this.single ? 1 : 2); this.b.next.focus({ preventScroll: true });
+    if (!this.open || this.leaving) return;   // put back in mid-flight
+    this.d.classList.remove("flying"); this.busy = false; this.book.getBoundingClientRect(); this.go(this.single ? 1 : 2); this.b.next.focus({ preventScroll: true });
   }
   async hide(rect, landed) {
     if (!this.open || this.leaving) return; this.leaving = true; this.glass(false); const was = this.turned; this.busy = true; this.side = 0; this.place(); this.d.classList.add("flying"); if (was && !calm()) await new Promise((r) => setTimeout(r, TURN)); await this.fly(rect(), true);

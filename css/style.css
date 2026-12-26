@@ -59,11 +59,11 @@ footer{padding-top:80px!important;padding-bottom:48px!important;font-size:14px;c
 .edges{position:absolute;top:calc(var(--k)*3);bottom:calc(var(--k)*3);right:calc(var(--k)*4 - var(--edge));width:var(--edge);background:repeating-linear-gradient(90deg,#d8c79c 0 2px,#a08a5e 2px 3px)}
 .plate{position:absolute;inset:9% 10%;overflow:auto;background:#e6d8b4;color:var(--type);border:1px solid #7a5a30;outline:3px double #7a5a30;outline-offset:-9px;padding:26px 28px;font-size:16px;line-height:1.5;cursor:auto;user-select:text;-webkit-user-select:text;display:flex;flex-direction:column;gap:12px}
 .plate h2{font:32px/1.05 MARQUEE,monospace;-webkit-font-smoothing:none}
-.plate .sub{font-style:italic;font-size:18px;line-height:1.35}
+.plate .sub{font-style:italic;font-size:1.12em;line-height:1.35}
 .plate .gild{padding-top:12px;border-top:1px solid #a98a58}
 .plate .go{margin-top:auto;display:flex;flex-wrap:wrap;gap:4px 20px}
 .plate a{color:#6b1d1a;padding:4px 0}
-.moon .face,.moon .rear,.moon .edges,.moon .spineface{filter:brightness(.62) saturate(.7) hue-rotate(8deg)}
+.moon .face,.moon .rear,.moon .edges,.moon .spineface{filter:brightness(.72) saturate(.7) hue-rotate(8deg)}
 .bar{position:absolute;left:0;right:0;bottom:0;height:64px;display:flex;justify-content:center;align-items:center;gap:10px;padding:0 14px;transition:opacity .3s}
 .flying .bar,.flying [data-do=loupe]{opacity:0;pointer-events:none}
 .bar button{background:#150b07d9;border:1px solid var(--dull);height:42px;padding:0 16px;font-size:15px;white-space:nowrap}
@@ -83,7 +83,7 @@ footer{padding-top:80px!important;padding-bottom:48px!important;font-size:14px;c
 .stage{inset:8px 0 116px}.bar{height:112px;flex-wrap:wrap;gap:8px;align-content:center;padding:0 12px}.bar button{height:44px;padding:0 10px;font-size:14px}
 .bar .arrow{width:56px}.where{order:-1;flex:1;height:44px;line-height:44px;min-width:0;padding:0 6px}.bar [data-do=prev]{order:-2}.bar [data-do=next]{order:-1}
 .bar::after{content:"";order:0;flex-basis:100%;height:0}.bar [data-do=back],.bar [data-do=glass],.bar [data-do=lamp]{order:1;margin:0;flex:1 1 auto}
-.plate{inset:5% 6%;padding:18px 18px;font-size:14px;gap:8px}.plate h2{font-size:32px}.plate .sub{font-size:15px}.lens{width:220px;height:220px}
+.plate{inset:2.5% 3%;padding:16px 17px 14px;font-size:14px;line-height:1.4;gap:6px}.plate .gild{padding-top:7px}.plate .go{gap:0 16px}.plate h2{font-size:32px}.lens{width:220px;height:220px}
 .card{padding:18px 18px 44px}}
 @media(max-height:620px){.stage{inset:6px 0 60px}.bar{height:56px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

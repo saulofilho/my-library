@@ -35,7 +35,7 @@ const EMBLEM = {
     for (let i = 0; i < 57; i++) { const a = x + 3 + (i % 8) * 14 + rand() * 4, b = y + 4 + Math.floor(i / 8) * (h - 8) / 8 + rand() * 3; p.r(a - 2, b - 2, 11, 6, "#0a1a14"); for (const e of [0, 5]) shut.has(i) ? p.r(a + e, b + 1, 2, 1, DULL) : p.r(a + e, b, 2, 2, PALE); }
   },
   "cold-case"(p, m, y, h) {
-    const w = 108, x = m - 54, base = y + h - 8; for (let i = 0; i < w; i += 1) { const s = D.cpu.slice(Math.floor(i / w * D.cpu.length), Math.floor((i + 1) / w * D.cpu.length)).map((v) => (104 - v) / 92.2 * 100), top = (Math.max(...s) - 24) / 26 * (h - 20), low = (Math.min(...s) - 24) / 26 * (h - 20); p.r(x + i, base - top, 1, Math.max(1, top - low), PALE); if (i % 2) p.r(x + i, base - low, 1, Math.max(0, low), DULL); }
+    const w = 108, x = m - 54, base = y + h - 8, use = D.cpu.map((v) => (104 - v) / 92.2 * 100), min = Math.min(...use), up = (v) => 4 + (v - min) / (Math.max(...use) - min) * (h - 26); for (let i = 0; i < w; i += 1) { const s = use.slice(Math.floor(i / w * use.length), Math.floor((i + 1) / w * use.length)), top = up(Math.max(...s)), low = up(Math.min(...s)); p.r(x + i, base - top, 1, Math.max(1, top - low), PALE); if (i % 2) p.r(x + i, base - low, 1, Math.max(0, low), DULL); }
     p.r(x, base + 2, w, 1, FIRE); p.r(x, base + 4, w, 1, FIRE);
   },
   "synth-firmware"(p, m, y, h) {
@@ -51,7 +51,7 @@ export function cover(b, i, h) {
   p.veil(0, 0, w, 1, "rgba(255,230,190,.25)"); p.veil(w - 1, 0, 1, h, "rgba(0,0,0,.4)"); p.veil(0, h - 2, w, 2, "rgba(0,0,0,.4)");
   const L = 12, R = w - 6, T = 6, B = h - 7; for (const [d, c] of [[0, hi], [2, lo]]) { p.r(L + d, T + d, R - L - d * 2, 1, c); p.r(L + d, B - d, R - L - d * 2, 1, c); p.r(L + d, T + d, 1, B - T - d * 2, c); p.r(R - d - 1, T + d, 1, B - T - d * 2 + 1, c); }
   corner(p, L + 5, T + 5, 1, 1, hi); corner(p, R - 6, T + 5, -1, 1, hi); corner(p, L + 5, B - 5, 1, -1, hi); corner(p, R - 6, B - 5, -1, -1, hi);
-  const q = new Pen(w - 6, h), lines = LINES[b.id] ?? (length(b.name) * 2 <= w - 34 ? [b.name] : null), s = lines ? 2 : 1; let y = 20;   // centred on the board, not on the joint
+  const q = new Pen(w - 6, h), lines = LINES[b.id] ?? (length(b.name) * 2 <= w - 34 ? [b.name] : null), s = lines ? 2 : 1; let y = length((lines ?? [b.name])[0]) * s > w - 50 ? 25 : 20;   // a wide first line starts below the corner ornaments; all centred on the board, not on the joint
   for (const t of lines ?? [b.name]) { centred(q, t, y, INK[b.id]?.[0] ?? PALE, length(t) * s <= w - 28 ? s : 1); y += 12 * s; }
   y += 4; q.r((q.w >> 1) - 14, y, 29, 1, lo); q.r((q.w >> 1) - 1, y - 1, 3, 3, hi); y += 8; const foot = h - 32; EMBLEM[b.id]?.(q, q.w >> 1, y, foot - y);
   centred(q, "SAULO FILHO", h - 27, hi, 1); p.x.drawImage(q.c, 6, 0); return p.c;
