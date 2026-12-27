@@ -37,6 +37,9 @@ export const PAPERS = [
     title: "No Way Through, Said the Model",
     about: { en: "Tests the script that promises a game's rooms have no shortcuts, and finds the ones it cannot see.", pt: "Testa o programa que promete que as salas de um jogo não têm atalhos e encontra os que ele não consegue ver." },
     gold: { en: "Twenty-five doors, one for each place that must stay out of reach. The four orange ones opened by movement alone, the three pale ones with the help of one enemy hit.", pt: "Vinte e cinco portas, uma para cada lugar que deve ficar fora de alcance. As quatro laranja abriram só com movimento; as três claras, com a ajuda de um golpe de inimigo." } },
+  { id: "paper-kit", repo: "paper-kit", name: "PAPER-KIT", title: "Stating a Number Twice, and What a Source Check Misses", pages: 4, words: 2539, pdf: "paper-kit-paper.pdf",
+    about: { en: "Plants 3,479 errors in copies of thirteen papers, counts what their own tool notices, repairs it and counts again.", pt: "Planta 3.479 erros em cópias de treze papers, conta o que a própria ferramenta deles percebe, conserta e conta de novo." },
+    gold: { en: "An open ledger with a row for each of fourteen kinds of error. The left side is the share caught before the repair, the right side after it. An orange mark means none was caught.", pt: "Um livro-caixa aberto, com uma linha para cada um de catorze tipos de erro. O lado esquerdo é a parte percebida antes do conserto; o direito, depois. Uma marca laranja quer dizer que nenhum foi percebido." } },
 ];
 export const site = (b) => `https://saulofilho.github.io/${b.repo}/`;
 export const paper = (b) => site(b) + (b.path ?? "paper/");   // where the paper's own page lives
