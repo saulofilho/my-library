@@ -30,6 +30,9 @@ export const PAPERS = [
   { id: "spectral-relief", name: "SPECTRAL RELIEF", title: "The Dots Move, the Tone Stays: An Integer Port of a Printed Spectrogram", pages: 4, words: 2471, repo: "spectral-relief", path: "docs/paper/", pdf: "spectral-relief-paper.pdf",
     about: { en: "Draws the same mountains of sound with floats and with integers, and measures what survives: the dots move, the tone stays.", pt: "Desenha as mesmas montanhas de som com ponto flutuante e com inteiros, e mede o que se mantém: os pontos mudam, o tom fica." },
     gold: { en: "Ridges of sound from one measured frame, as the integer version drew them: low notes at one end, high at the other, the past behind.", pt: "Cristas de som de um quadro medido, como a versão com inteiros as desenhou: graves numa ponta, agudos na outra, o passado atrás." } },
+  { id: "scopehound", name: "SCOPEHOUND", title: "One Way Out, and the Tools That Go Around It", pages: 4, words: 2950, repo: "scopehound", pdf: "scopehound-paper.pdf",
+    about: { en: "Tries eight ways of leaving the scope of a security test, and shows that the check must happen at the moment of connecting.", pt: "Tenta oito formas de sair do escopo de um teste de segurança e mostra que a verificação precisa acontecer na hora de conectar." },
+    gold: { en: "Four walls, one per client, each tried in eight places. A hole is a request that got out. The fourth wall, scopehound's, is whole.", pt: "Quatro muros, um por cliente, cada um testado em oito pontos. Um buraco é um pedido que escapou. O quarto muro, o do scopehound, está inteiro." } },
 ];
 export const site = (b) => `https://saulofilho.github.io/${b.repo}/`;
 export const paper = (b) => site(b) + (b.path ?? "paper/");   // where the paper's own page lives

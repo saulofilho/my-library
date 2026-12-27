@@ -1,10 +1,10 @@
 # ESTANTE
 
-**Ten technical papers, bound in leather, on a dark library shelf.** The gold on each spine is not decoration: it is what the paper measured.
+**Eleven technical papers, bound in leather, on a dark library shelf.** The gold on each spine is not decoration: it is what the paper measured.
 
 **[Visit the library](https://saulofilho.github.io/my-library/)** · in English and Portuguese, on a computer or a phone
 
-[![The shelf: ten leather books between mahogany columns, under a sign that reads ESTANTE](img/readme/shelf.webp)](https://saulofilho.github.io/my-library/)
+[![The shelf: eleven leather books between mahogany columns, under a sign that reads ESTANTE](img/readme/shelf.webp)](https://saulofilho.github.io/my-library/)
 
 *Estante* is Portuguese for bookcase. A list of PDFs says little about what is inside them, so here each paper is a book you can recognise from across the room, take down and read.
 
@@ -12,7 +12,7 @@
 
 ![A book leaves the shelf, lands on the desk, opens its cover and turns a page](img/readme/open.gif)
 
-Click a spine and the book flies to the desk and opens. Inside the cover, on marbled paper, a bookplate says what the paper is about and what its gold means, with links to the web version, the PDF and the project. After it come the real pages of the paper, all 64 of them across the ten books.
+Click a spine and the book flies to the desk and opens. Inside the cover, on marbled paper, a bookplate says what the paper is about and what its gold means, with links to the web version, the PDF and the project. After it come the real pages of the paper, all 68 of them across the eleven books.
 
 | The bookplate | The magnifying glass |
 | --- | --- |
@@ -29,7 +29,7 @@ With a finger or a mouse, drag the page to turn it. Every book has its own addre
 
 ## What the gold says
 
-![The ten covers, each with its own drawing in gold](img/readme/covers.webp)
+![The eleven covers, each with its own drawing in gold](img/readme/covers.webp)
 
 | Book | Paper | On the leather |
 | --- | --- | --- |
@@ -43,6 +43,7 @@ With a finger or a mouse, drag the page to turn it. Every book has its own addre
 | [**SYNTH-FIRMWARE**](https://saulofilho.github.io/my-library/#synth-firmware) | A Firmware Method Packaged for a Coding Agent, and a Test of Its Rules | 24 functions as the 24 pins of a chip: the compiler refuses the 12 red ones and accepts the 12 green ones |
 | [**PROMPT PT-BR**](https://saulofilho.github.io/my-library/#prompt-ptbr) | “Quando” custa menos que “qd”: contagem de tokens de prompts em português brasileiro (in Portuguese) | 20 words and their short forms, one bright bar per token. “Quando” is one piece; “qd” breaks in two |
 | [**SPECTRAL RELIEF**](https://saulofilho.github.io/my-library/#spectral-relief) | The Dots Move, the Tone Stays: An Integer Port of a Printed Spectrogram | Ridges of sound from one measured frame, as the integer version drew them, the past behind |
+| [**SCOPEHOUND**](https://saulofilho.github.io/my-library/#scopehound) | One Way Out, and the Tools That Go Around It | Four walls, one per client, each tried in eight places. A hole is a request that got out; the fourth wall, scopehound's, is whole |
 
 The size of a book means something too. The more pages in the paper, the thicker the spine; the more words, the taller the book.
 
