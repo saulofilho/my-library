@@ -22,9 +22,10 @@ async function camera() {
 
 async function stills() {
   const { js, size, webp, open } = await camera(), next = `document.querySelector("[data-do=next]").click();await wait(1500)`;
-  await size(1440, 900);
+  await size(1440, 1490);   // both shelves of books
   await open(); await webp("shelf");
   await open("", "off"); await webp("shelf-night");
+  await size(1440, 900);
   await open("#germinate"); await webp("desk");
   await js(next);
   await js(`document.querySelector("[data-do=glass]").click();const r=document.querySelector(".face:not([inert]) img").getBoundingClientRect();document.querySelector(".stage").dispatchEvent(new PointerEvent("pointermove",{bubbles:true,clientX:r.left+r.width*.45,clientY:r.top+r.height*.35,pointerType:"mouse"}));await wait(400)`); await webp("glass");

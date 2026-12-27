@@ -41,6 +41,13 @@ export function walls(p, x, y, step, h, w, c) {
   D.walls.forEach((holes, j) => { const left = x + j * step; p.r(left, y, w, h, c); [...holes].forEach((v, i) => { if (v === "0") return; const t = Math.round(y + i * g + (g - gap) / 2); p.r(left, t, w, gap, skin("scopehound")); const m = t + (gap >> 1); w > 2 ? p.r(left - 5, m - 1, w + 10, 2, FIRE) : p.r(left, m, w, 1, FIRE); }); });
 }
 
+// a door per place that must stay out of reach: 0 held, 1 opened when an enemy hit helped, 2 opened by movement alone
+export function door(p, x, y, w, h, v) {
+  const c = [GOLD, PALE, FIRE][v], bg = skin("hound-exe"), top = w > 5 ? 1 : 0;
+  p.r(x + top, y, w - top * 2, 1, c); p.r(x, y + top, w, h - top, c);
+  if (v) p.r(x + 1, y + 1 + top, w - 2, h - 1 - top, "#160709"); else if (w > 5) { p.r(x + 2, y + 3, w - 4, 1, bg); p.r(x + 2, y + (h >> 1) + 2, w - 4, 1, bg); p.r(x + w - 3, y + (h >> 1), 1, 1, bg); }
+}
+
 const SKIN = {
   "acid-engineer": ["#7d5514", (p, a, b) => {
     const m = p.w >> 1; ring(p, m, a + 14, 13, PALE); p.r(m - 6, a + 7, 2, 5, PALE); p.r(m + 5, a + 7, 2, 5, PALE); mouth(p, m - 8, a + 17, 17, 6, PALE);
@@ -89,6 +96,7 @@ const SKIN = {
   }],
   "spectral-relief": ["#33434f", (p, a, b) => { ridges(p, 4, 6, (t, up, z) => [p.w - 5 - Math.round(z * 2.5) - Math.round(up * 9), a + 1 + t * (b - a - 3)], b - a - 2, "#33434f"); p.down("SPECTRAL RELIEF", 3, a + 5, PALE); }],
   scopehound: ["#454a22", (p, a, b) => { walls(p, 17, a + 3, 3, b - a - 6, 2, GOLD); p.down("SCOPEHOUND", 4, a + 25, PALE); }],
+  "hound-exe": ["#7b3346", (p, a, b) => { const n = D.doors.length, g = (b - a - 4) / n; [...D.doors].forEach((v, i) => door(p, 18, Math.round(a + 2 + i * g), 5, Math.floor(g) - 1, +v)); p.down("HOUND.EXE", 4, a + Math.round((b - a - 71) / 2), PALE); }],
 };
 // a paper without its own tooling yet still gets a proper binding
 const PLAIN = ["#3a2418", (p, a, b) => { const m = p.w >> 1; p.down(p.name.slice(0, Math.floor((b - a - 12) / 8)), m - 5, a + 8, GOLD); }];

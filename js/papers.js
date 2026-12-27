@@ -33,6 +33,10 @@ export const PAPERS = [
   { id: "scopehound", name: "SCOPEHOUND", title: "One Way Out, and the Tools That Go Around It", pages: 4, words: 2950, repo: "scopehound", pdf: "scopehound-paper.pdf",
     about: { en: "Tries eight ways of leaving the scope of a security test, and shows that the check must happen at the moment of connecting.", pt: "Tenta oito formas de sair do escopo de um teste de segurança e mostra que a verificação precisa acontecer na hora de conectar." },
     gold: { en: "Four walls, one per client, each tried in eight places. A hole is a request that got out. The fourth wall, scopehound's, is whole.", pt: "Quatro muros, um por cliente, cada um testado em oito pontos. Um buraco é um pedido que escapou. O quarto muro, o do scopehound, está inteiro." } },
+  { id: "hound-exe", name: "HOUND.EXE", repo: "hound-exe", path: "docs/paper/", pdf: "hound-exe-paper.pdf", pages: 3, words: 2180,
+    title: "No Way Through, Said the Model",
+    about: { en: "Tests the script that promises a game's rooms have no shortcuts, and finds the ones it cannot see.", pt: "Testa o programa que promete que as salas de um jogo não têm atalhos e encontra os que ele não consegue ver." },
+    gold: { en: "Twenty-five doors, one for each place that must stay out of reach. The four orange ones opened by movement alone, the three pale ones with the help of one enemy hit.", pt: "Vinte e cinco portas, uma para cada lugar que deve ficar fora de alcance. As quatro laranja abriram só com movimento; as três claras, com a ajuda de um golpe de inimigo." } },
 ];
 export const site = (b) => `https://saulofilho.github.io/${b.repo}/`;
 export const paper = (b) => site(b) + (b.path ?? "paper/");   // where the paper's own page lives
