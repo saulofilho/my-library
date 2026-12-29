@@ -103,6 +103,11 @@ const SKIN = {
   scopehound: ["#454a22", (p, a, b) => { walls(p, 17, a + 3, 3, b - a - 6, 2, GOLD); p.down("SCOPEHOUND", 4, a + 25, PALE); }],
   "paper-kit": ["#8c4a26", (p, a, b) => { const g = (b - a - 6) / 14; ledger(p, 23, a + 4, g, 5, Math.max(2, Math.floor(g) - 4)); p.down("PAPER-KIT", 4, a + Math.round((b - a - 71) / 2), PALE); }],
   "hound-exe": ["#7b3346", (p, a, b) => { const n = D.doors.length, g = (b - a - 4) / n; [...D.doors].forEach((v, i) => door(p, 18, Math.round(a + 2 + i * g), 5, Math.floor(g) - 1, +v)); p.down("HOUND.EXE", 4, a + Math.round((b - a - 71) / 2), PALE); }],
+  "mcp-method": ["#2a2250", (p, a, b) => {
+    const G = [[1, 1, 0], [1, 1, 0], [1, 0, 0], [1, 0, 0], [1, 0, 0], [1, 0, 0], [1, 0, 0], [1, 0, 0]], t = a + Math.round((b - a - 40) / 2);
+    G.forEach((row, r) => row.forEach((v, c) => { const x = 16 + c * 4, y = t + r * 5; if (v) p.r(x, y, 3, 3, GOLD); else p.r(x + 1, y + 1, 1, 1, DULL); }));
+    p.down("MCP METHOD", 4, a + Math.round((b - a - 82) / 2), PALE);
+  }],
 };
 // a paper without its own tooling yet still gets a proper binding
 const PLAIN = ["#3a2418", (p, a, b) => { const m = p.w >> 1; p.down(p.name.slice(0, Math.floor((b - a - 12) / 8)), m - 5, a + 8, GOLD); }];

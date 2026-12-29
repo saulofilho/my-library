@@ -1,0 +1,4 @@
+/* This paper's own accents; the norm's layout stays in paper.css (copied by the build, do not edit). */
+:root { --accent: #352879; }
+figure img { width: 100%; height: auto; }
+#fig-taxonomy img, #fig-probes img { width: 82%; display: block; margin: 0 auto; }

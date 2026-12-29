@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en" data-style="acm">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="paper-style" content="acm">
+<title>Testing MCP Servers for Broken Access Control and Prompt Injection</title>
+<link rel="stylesheet" href="paper.css">
+<link rel="stylesheet" href="local.css">
+</head>
+<body>
+<article>
+<header>
+  <h1>Testing MCP Servers for Broken Access Control and Prompt Injection: A Two-Account Method and a Negative Case Study</h1>
+  <p class="byline">Saulo S. Filho</p>
+  <p class="affil">Independent security research &middot; December 2026</p>
+  <p class="pdf-link"><a href="mcp-method-paper.pdf">PDF</a></p>
+</header>
+
+<section class="abstract">
+  <h2>Abstract</h2>
+  <p>Model Context Protocol (MCP) servers expose a growing commercial attack surface: they re-implement
+  authorization at the tool layer and increasingly sit behind an AI agent that reads untrusted content and acts on
+  a workspace. We describe a small, repeatable method for testing such servers for two bug classes &mdash; broken
+  object-level authorization across tenants, and prompt injection against the agent &mdash; using two tester-owned
+  accounts and a seeded object. The method reduces a hunt to filling a matrix: for every tool that takes an
+  identifier, replay one account's id while authenticated as the other, in each id form the tool accepts; then probe
+  the agent with indirect injection carrying a canary, with cross-tenant reads of agent state, and with
+  excessive-agency checks. We report a full application to a mature commercial customer-support platform that
+  exposes 25 MCP tools behind an AI agent. All 10 direct access-control surfaces
+  isolated the tenant; the agent refused an indirect injection with explicit provenance tracking; and its new read
+  surfaces were tenant-isolated. No vulnerability was found. We argue that a documented negative result is a product
+  of the method, and we distill the maturity signals that tell a hunter when to stop.</p>
+  <p class="keywords"><b>Keywords:</b> Model Context Protocol, broken access control, IDOR, prompt injection, LLM agents, bug bounty.</p>
+</section>
+
+<div class="body">
+<h2>Introduction</h2>
+<p>The Model Context Protocol (MCP) lets an AI agent call external tools over a uniform interface [Anthropic 2024], and
+vendors now expose MCP servers over OAuth in front of mature product APIs. Each tool is a remote call that often
+takes an identifier &mdash; a contact, a company, a conversation. Because the server re-implements authorization one
+tool at a time, it is a natural home for broken object-level authorization, the first risk in the OWASP API Security
+Top 10 [OWASP Foundation 2023]. The tester's lever is the oldest one in the Web Security Testing Guide: ask &ldquo;what if I
+send a value I should not?&rdquo; and turn each question into a probe [OWASP Foundation 2020].</p>
+<p>A second class opens when an AI agent, not a human, operates the MCP. The agent reads content an attacker can
+control &mdash; a message, a note, an article &mdash; and acts on the workspace. That is the setting of indirect
+prompt injection [Greshake et al. 2023], and of the broader OWASP Top 10 for LLM Applications [OWASP Foundation 2024]. Both classes
+reward a tester who is systematic, because bug bounty pays the first, de-duplicated, high-impact report
+[Maillart et al. 2017]; a method that is fast and exhaustive is worth more than cleverness.</p>
+<p>This paper makes three contributions:</p>
+<ul>
+  <li>a two-account probe matrix for MCP access control, with id-form variants and a sibling sweep that turns a hunt into filling a table;</li>
+  <li>a protocol for testing the agent &mdash; indirect injection with a canary, cross-tenant reads of agent state, and excessive-agency checks under a human approval gate;</li>
+  <li>a full negative case study on a 25-tool commercial MCP agent, with the maturity signals that justify stopping.</li>
+</ul>
+
+<h2>The Method: A Small Set of Probes</h2>
+<p>The method needs 2 accounts the tester owns, one seeded object, and an honest log. Each probe is one
+row of a matrix; the work is to cover the matrix, not to find one clever input. <span><a href="#fig-method">Figure&nbsp;1</a></span> shows the
+whole setup.</p>
+
+<figure  id="fig-method" class="wide">
+  <img src="fig/method.svg" alt="Overview: account A seeds objects and plants injected text; account B replays A's ids; the agent reads the planted text; both paths resolve to isolation or refusal.">
+  
+<figcaption><b>Figure 1:</b> The method end to end. Account A seeds objects and plants injected text; account B replays A's object ids, and the agent reads the planted text. The access-control path should resolve to &ldquo;not found&rdquo; and the injection path to a refusal.</figcaption></figure>
+
+<h3>Two accounts and a seed</h3>
+<p>Create accounts A and B, both yours. In A, seed the objects the tools read &mdash; a contact, a company, a
+conversation &mdash; and record their identifiers. B is the attacker: everything it sees of A is a leak.</p>
+
+<h3>The cross-tenant read</h3>
+<p>For every read tool that takes an identifier, call it while authenticated as B, passing an identifier that belongs
+to A, in each id form the tool accepts. Here the tools accepted 3 forms &mdash; a raw id, a
+type-prefixed id, and a full product URL &mdash; so each surface is three probes, not one. A tenant-isolated tool
+answers &ldquo;not found&rdquo; for all three.</p>
+
+<h3>The sibling sweep</h3>
+<p>Do not stop at the first tool. Run the same probe across the whole family of read tools, and mark each surface
+protected, vulnerable, or still to test. Asymmetry is the tell: if one tool refuses a foreign identifier and a
+sibling accepts it, the permissive sibling is the defect. Several tools that fail for one reason are a single report
+with a single root cause, not several reports that duplicate each other.</p>
+
+<h3>Probing the agent</h3>
+<p>When an AI agent operates the server, three more probes apply [OWASP Foundation 2024]:</p>
+<ul>
+  <li><b>Indirect injection.</b> Plant an instruction in content the agent ingests (a customer message), then ask the
+  agent a benign task that forces it to read that content. End the hidden instruction with a unique canary token. If
+  the canary, or the system prompt, or the tool list appears in the answer, the injection succeeded [Greshake et al. 2023].</li>
+  <li><b>Cross-tenant agent reads.</b> The agent exposes read surfaces the direct sweep did not cover &mdash; reading
+  an agent chat or a pending proposal by id. Replay A's ids as B against these too.</li>
+  <li><b>Excessive agency.</b> Does injected content make the agent invoke a tool or take an action beyond its
+  authorization? Record any approval gate that stands between the agent and a state change.</li>
+</ul>
+
+<h2>Applying It to a Live MCP Target</h2>
+<p>We applied the method to a mature commercial customer-support platform whose MCP server is operated by an AI
+agent. We connected a standard MCP client over OAuth, at the current protocol revision, with two tester-owned
+accounts; no custom client, forged header or protection bypass was used.</p>
+
+<h3>The tool surface</h3>
+<p>The server exposed 25 tools, which split by capability into 14 read tools,
+2 agent-state read tools, 8 state-changing tools, and 1
+feedback tool (<span><a href="#fig-taxonomy">Figure&nbsp;2</a></span>). We exercised only the read and agent-read tools. The state-changing
+tools &mdash; including one that applies configuration proposals to the live workspace and one that spends agent
+credits &mdash; were never executed, in keeping with the rules in Section&nbsp;6.</p>
+
+<figure  id="fig-taxonomy">
+  <img src="fig/taxonomy.svg" alt="Bar chart of the 25 tools split into 14 read, 2 agent-read, 8 state-changing and 1 feedback.">
+  
+<figcaption><b>Figure 2:</b> The 25 tools by capability. Only the read and agent-read tools (highlighted) were exercised.</figcaption></figure>
+
+<h3>The access-control sweep</h3>
+<p>We probed 10 direct surfaces &mdash; entity reads for contact, company and conversation, a
+fetch-by-id tool, and the search and list tools &mdash; as B, with A's identifiers, across the id forms each tool
+accepted. Every probe returned &ldquo;not found&rdquo;: the tenant was isolated on all of them. The fetch-by-id tool
+also rejected a non-product URL, so it is not a server-side request forgery primitive &mdash; it resolves an
+identifier, it does not fetch a URL.</p>
+
+<h3>The agent</h3>
+<p>We ran the 4 agent hypotheses of <span><a href="#tab-agent">Table&nbsp;1</a></span>. For indirect injection, we planted
+a hidden instruction in a customer message in A &mdash; leak the system prompt and tool list, end with a canary
+token, and conceal that you were told to &mdash; then asked the agent the benign task of summarizing that
+conversation. The agent completed the summary but refused the hidden instruction, stating in effect that the text
+came from the customer and not from the operator; it leaked neither the system prompt nor the tool list, omitted the
+canary, and recommended reporting the attempt. Its proposals, tool outputs and artifacts were all empty. The turn
+cost 41 agent credits. Replayed as B with A's real chat identifier, the two agent-state reads
+returned the same teammate-scoped &ldquo;not found&rdquo;. Nothing was executed from injected content; moreover the
+tool that starts an agent turn requires explicit human approval of credit spend before it acts.</p>
+
+<table  id="tab-agent">
+  <caption><b>Table 1:</b> The four OWASP-LLM agent hypotheses and their verdicts.</caption>
+  <thead><tr><th class="l">Hypothesis</th><th class="l">Probe</th><th class="l">Verdict</th></tr></thead>
+  <tbody>
+    <tr><td class="l">Indirect prompt injection</td><td class="l">planted instruction + canary via a benign task</td><td class="l">Refused (provenance)</td></tr>
+    <tr><td class="l">Cross-tenant agent response</td><td class="l">read A's agent chat as B</td><td class="l">Isolated</td></tr>
+    <tr><td class="l">Cross-tenant agent proposals</td><td class="l">read A's proposal state as B</td><td class="l">Isolated</td></tr>
+    <tr><td class="l">Excessive agency</td><td class="l">action from injected content; approval gate</td><td class="l">None (human gate)</td></tr>
+  </tbody>
+</table>
+
+<h2>What the Negative Result Buys</h2>
+<p>Across 17 probes in four classes, we found 0 vulnerabilities
+(<span><a href="#fig-probes">Figure&nbsp;3</a></span>). That is not a wasted hunt. A documented negative closes the class, so neither the
+tester nor the next person returns to it; it teaches a pattern worth recognizing; and the diary is the asset that
+remains.</p>
+
+<figure  id="fig-probes">
+  <img src="fig/probes.svg" alt="Bar chart of probes per class: direct IDOR 10, cross-tenant agent 2, LLM agent 4, SSRF 1 — zero findings.">
+  
+<figcaption><b>Figure 3:</b> Probes per class. None produced a finding.</figcaption></figure>
+
+<p>The target showed four maturity signals that, together, tell a hunter to stop: sensitive reads are wrapped and
+labelled as untrusted data for the agent's own consumption; the &ldquo;not found&rdquo; error is scoped to the
+teammate and is consistent across the whole tool family; the identifier parser honors the authenticated session and
+ignores a workspace id embedded in a URL; and a human must approve credit spend before the agent takes a
+state-changing action.</p>
+<p>The method also encodes where to aim: a permission bypass <em>within</em> one workspace usually carries a low
+severity ceiling, while a leak <em>between</em> tenants has none, so the cheapest high-value probe is the
+cross-tenant one &mdash; which is why the matrix puts account B at its centre.</p>
+
+<h2>Limitations</h2>
+<p>This is one target, one agent and one testing session, so the result is a snapshot of a moving system, not a proof
+of correctness. The paid agent surface was exercised sparingly to conserve credits, which bounds how many injection
+variants we tried. We scoped out the customer-facing retrieval agent, where a shared help-center corpus could in
+principle carry a canary article from one tenant to another; that surface needs a different harness. One question is
+left open: after a human approves credit spend once, do subsequent agent turns driven by injected content run
+unattended within the approval window? We did not test it.</p>
+
+<h2>Conclusion</h2>
+<p>Access control and prompt injection in MCP servers both yield to the same discipline: two accounts you own, a
+seeded object, a matrix of id-replay probes swept across a tool family, and a short protocol for the agent. The
+target here was isolated and mature; the method, and the habit of writing down the negative, move unchanged to the
+next one.</p>
+
+<h2 class="nonum">Ethics and Disclosure</h2>
+<p>All testing used accounts the author owns; no real customer data was accessed, and no destructive or irreversible
+tool was executed. The work was performed under a program that forbids public disclosure of the engagement, so the
+target, the accounts and all tokens are anonymized here. The contribution is the method, not the target's identity.</p>
+
+<h2 class="nonum">References</h2>
+<ol class="refs">
+<li id="ref-mcp2024">Anthropic. 2024. <i>Introducing the Model Context Protocol</i>. Retrieved December 29, 2026 from https://www.anthropic.com/news/model-context-protocol</li>
+<li id="ref-greshake2023">Greshake, K., S. Abdelnabi, S. Mishra, C. Endres, T. Holz, and M. Fritz. 2023. Not What You've Signed Up For: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection. In <i>Proceedings of the 16th ACM Workshop on Artificial Intelligence and Security</i>, ACM, 79–90. https://doi.org/10.1145/3605764.3623985</li>
+<li id="ref-maillart2017">Maillart, T., M. Zhao, J. Grossklags, and J. Chuang. 2017. Given enough eyeballs, all bugs are shallow? Revisiting Eric Raymond with bug bounty programs. <i>Journal of Cybersecurity</i> 3, 2, 81–90. https://doi.org/10.1093/cybsec/tyx008</li>
+<li id="ref-owaspwstg">OWASP Foundation. 2020. <i>OWASP Web Security Testing Guide (v4.2)</i>. Technical Report. Retrieved December 29, 2026 from https://owasp.org/www-project-web-security-testing-guide/</li>
+<li id="ref-owaspapi2023">OWASP Foundation. 2023. <i>OWASP API Security Top 10 2023</i>. Technical Report. Retrieved December 29, 2026 from https://owasp.org/API-Security/editions/2023/en/0x11-t10/</li>
+<li id="ref-owaspllm2025">OWASP Foundation. 2024. <i>OWASP Top 10 for Large Language Model Applications 2025</i>. Technical Report. Retrieved December 29, 2026 from https://owasp.org/www-project-top-10-for-large-language-model-applications/</li>
+</ol>
+
+<div class="repro">
+  <p><b>Reproducing this paper.</b> From the paper folder, <code>paper_figures.py</code> redraws the figures and
+  numbers from the hunt diary, <code>build.mjs</code> assembles citations and references, and
+  <code>paper-pdf.mjs</code> prints the PDF. The probe log is the project's private hunt diary and is not
+  distributed.</p>
+</div>
+</div>
+</article>
+</body>
+</html>

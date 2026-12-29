@@ -10,7 +10,7 @@ const steps = (t) => [...t].map((ch, i) => 7 + (wide(ch) || wide(t[i + 1]) ? 1 :
 const length = (t) => steps(t).reduce((a, b) => a + b, 0) - 1;
 function centred(p, t, y, c, s) { let x = Math.round((p.w - length(t) * s) / 2); const st = steps(t); [...t].forEach((ch, i) => { p.text(ch, x, y, c, { s }); x += st[i] * s; }); }
 
-const LINES = { "acid-engineer": ["ACID", "ENGINEER"], "exposure-canary": ["EXPOSURE", "CANARY"], "pentest-harness": ["PENTEST", "HARNESS"], "cold-case": ["COLD", "CASE"], "synth-firmware": ["SYNTH", "FIRMWARE"], "prompt-ptbr": ["PROMPT", "PT-BR"], "spectral-relief": ["SPECTRAL", "RELIEF"], scopehound: ["SCOPE", "HOUND"], "hound-exe": ["HOUND", ".EXE"], "paper-kit": ["PAPER", "KIT"] };
+const LINES = { "acid-engineer": ["ACID", "ENGINEER"], "exposure-canary": ["EXPOSURE", "CANARY"], "pentest-harness": ["PENTEST", "HARNESS"], "cold-case": ["COLD", "CASE"], "synth-firmware": ["SYNTH", "FIRMWARE"], "prompt-ptbr": ["PROMPT", "PT-BR"], "spectral-relief": ["SPECTRAL", "RELIEF"], scopehound: ["SCOPE", "HOUND"], "hound-exe": ["HOUND", ".EXE"], "paper-kit": ["PAPER", "KIT"], "mcp-method": ["MCP", "METHOD"] };
 const INK = { "synth-firmware": ["#2a1a12", "#5a4427"] };
 const shut = new Set([3, 8, 12, 17, 20, 25, 29, 33, 36, 41, 44, 48, 52, 55]);
 // each emblem is the spine's data again with room to breathe; (p, centre x, top, height it may use)
@@ -50,6 +50,13 @@ const EMBLEM = {
   scopehound(p, m, y, h) { walls(p, m - 41, y + 2, 26, h - 6, 4, GOLD); },
   "paper-kit"(p, m, y, h) { const g = (h - 4) / 14; ledger(p, m, y + 2, g, 44, Math.max(2, Math.floor(g) - 2)); },
   "hound-exe"(p, m, y, h) { const step = Math.floor(h / 3), rows = [9, 8, 8]; let i = 0; rows.forEach((n, r) => { for (let k = 0; k < n; k++) door(p, m - Math.floor((n * 11 - 3) / 2) + k * 11, y + 1 + r * step, 8, step - 4, +D.doors[i++]); }); },
+  "mcp-method"(p, m, y, h) {
+    const G = [[1, 1, 0], [1, 1, 0], [1, 0, 0], [1, 0, 0], [1, 0, 0], [1, 0, 0], [1, 0, 0], [1, 0, 0]], cols = 3, cw = 14, gap = 5;
+    const ch = Math.max(5, Math.min(12, Math.floor((h - 12) / G.length) - gap)), gw = cols * cw + (cols - 1) * gap, gh = G.length * ch + (G.length - 1) * gap;
+    const x = m - (gw >> 1), t = y + ((h - gh) >> 1), fx = x - 6, fy = t - 6, fw = gw + 12, fh = gh + 12;
+    p.r(fx, fy, fw, 1, DULL); p.r(fx, fy + fh, fw, 1, DULL); p.r(fx, fy, 1, fh, DULL); p.r(fx + fw, fy, 1, fh + 1, DULL);
+    G.forEach((row, r) => row.forEach((v, c) => { const a = x + c * (cw + gap), b = t + r * (ch + gap); if (v) { p.r(a, b, cw, ch, GOLD); p.r(a + 1, b + 1, cw - 2, 1, PALE); p.r(a + cw - 2, b + 1, 1, ch - 2, DULL); } else p.r(a + (cw >> 1) - 1, b + (ch >> 1) - 1, 2, 2, DULL); }));
+  },
 };
 function corner(p, x, y, sx, sy, c) { for (const [a, b, w, h] of [[0, 0, 9, 1], [0, 0, 1, 9], [3, 3, 5, 1], [3, 3, 1, 5], [6, 6, 2, 2], [11, 0, 2, 1], [0, 11, 1, 2]]) p.r(sx > 0 ? x + a : x - a - w + 1, sy > 0 ? y + b : y - b - h + 1, w, h, c); }
 
@@ -65,7 +72,7 @@ export function cover(b, i, h) {
   centred(q, "SAULO FILHO", h - 27, hi, 1); p.x.drawImage(q.c, 6, 0); return p.c;
 }
 
-const MARBLE = { "acid-engineer": ["#7d5514", "#c99a3f", "#3b2410", "#e9d3a0"], germinate: ["#20254f", "#5a62a8", "#8f6b2e", "#d8cba6"], lagerstatte: ["#5b3a20", "#a87a45", "#7a2a18", "#dcc698"], "exposure-canary": ["#1d4650", "#5c97a0", "#a8853c", "#d9d2b0"], "pentest-harness": ["#6b1d1a", "#b0523e", "#27304a", "#e0c79c"], caipora: ["#17352a", "#4f8264", "#8a3a1c", "#d6c794"], "cold-case": ["#1a1516", "#5a5452", "#7c1a1c", "#cfc3a8"], "synth-firmware": ["#a08a5e", "#d3c08d", "#3a5a35", "#6e2a1c"], "prompt-ptbr": ["#46203f", "#8d5a80", "#a8853c", "#e2cfa8"], "spectral-relief": ["#33434f", "#7d95a3", "#8a4a2c", "#dcd3b8"], scopehound: ["#454a22", "#8a8f4e", "#7a3a1c", "#ddd2a4"], "hound-exe": ["#7b3346", "#b8707f", "#2b2430", "#e6cfb4"], "paper-kit": ["#8c4a26", "#c98a5a", "#2f3d4a", "#ecd9b0"] };
+const MARBLE = { "acid-engineer": ["#7d5514", "#c99a3f", "#3b2410", "#e9d3a0"], germinate: ["#20254f", "#5a62a8", "#8f6b2e", "#d8cba6"], lagerstatte: ["#5b3a20", "#a87a45", "#7a2a18", "#dcc698"], "exposure-canary": ["#1d4650", "#5c97a0", "#a8853c", "#d9d2b0"], "pentest-harness": ["#6b1d1a", "#b0523e", "#27304a", "#e0c79c"], caipora: ["#17352a", "#4f8264", "#8a3a1c", "#d6c794"], "cold-case": ["#1a1516", "#5a5452", "#7c1a1c", "#cfc3a8"], "synth-firmware": ["#a08a5e", "#d3c08d", "#3a5a35", "#6e2a1c"], "prompt-ptbr": ["#46203f", "#8d5a80", "#a8853c", "#e2cfa8"], "spectral-relief": ["#33434f", "#7d95a3", "#8a4a2c", "#dcd3b8"], scopehound: ["#454a22", "#8a8f4e", "#7a3a1c", "#ddd2a4"], "hound-exe": ["#7b3346", "#b8707f", "#2b2430", "#e6cfb4"], "paper-kit": ["#8c4a26", "#c98a5a", "#2f3d4a", "#ecd9b0"], "mcp-method": ["#2a2452", "#6b63a6", "#8a6a2e", "#dcd0a8"] };
 export function marble(b, i, w, h) {   // combed paper: bands of ink pulled into scallops, each vein a hard edge
   const p = new Pen(w, h), C = MARBLE[b.id] ?? ["#5b3a20", "#a87a45", "#1d2233", "#dcc698"], a = i * 1.7;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const comb = Math.abs(((x + 200) % 16) - 8) * 1.5, v = y + comb + Math.sin(x * .06 + a) * 5 + Math.sin(y * .11 + x * .03 + a) * 4 + Math.sin(x * .31 + y * .05) * 1.3, t = ((v % 22) + 22) % 22; p.r(x, y, 1, 1, t < 7 ? C[0] : t < 8.2 ? C[3] : t < 13 ? C[1] : t < 14 ? C[3] : t < 18 ? C[2] : t < 19 ? C[3] : C[0]); }

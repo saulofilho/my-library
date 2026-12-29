@@ -1,10 +1,10 @@
 # ESTANTE
 
-**Thirteen technical papers, bound in leather, on a dark library shelf.** The gold on each spine is not decoration: it is what the paper measured.
+**Fourteen technical papers, bound in leather, on a dark library shelf.** The gold on each spine is not decoration: it is what the paper measured.
 
 **[Visit the library](https://saulofilho.github.io/my-library/)** · in English and Portuguese, on a computer or a phone
 
-[![The shelf: thirteen leather books between mahogany columns, under a sign that reads ESTANTE](img/readme/shelf.webp)](https://saulofilho.github.io/my-library/)
+[![The shelf: fourteen leather books between mahogany columns, under a sign that reads ESTANTE](img/readme/shelf.webp)](https://saulofilho.github.io/my-library/)
 
 *Estante* is Portuguese for bookcase. A list of PDFs says little about what is inside them, so here each paper is a book you can recognise from across the room, take down and read.
 
@@ -12,7 +12,7 @@
 
 ![A book leaves the shelf, lands on the desk, opens its cover and turns a page](img/readme/open.gif)
 
-Click a spine and the book flies to the desk and opens. Inside the cover, on marbled paper, a bookplate says what the paper is about and what its gold means, with links to the web version, the PDF and the project. After it come the real pages of the paper, all 75 of them across the thirteen books.
+Click a spine and the book flies to the desk and opens. Inside the cover, on marbled paper, a bookplate says what the paper is about and what its gold means, with links to the web version, the PDF and the project. After it come the real pages of the paper, all 78 of them across the fourteen books.
 
 | The bookplate | The magnifying glass |
 | --- | --- |
@@ -29,7 +29,7 @@ With a finger or a mouse, drag the page to turn it. Every book has its own addre
 
 ## What the gold says
 
-![The thirteen covers, each with its own drawing in gold](img/readme/covers.webp)
+![The fourteen covers, each with its own drawing in gold](img/readme/covers.webp)
 
 | Book | Paper | On the leather |
 | --- | --- | --- |
@@ -46,6 +46,7 @@ With a finger or a mouse, drag the page to turn it. Every book has its own addre
 | [**SCOPEHOUND**](https://saulofilho.github.io/my-library/#scopehound) | One Way Out, and the Tools That Go Around It | Four walls, one per client, each tried in eight places. A hole is a request that got out; the fourth wall, scopehound's, is whole |
 | [**HOUND.EXE**](https://saulofilho.github.io/my-library/#hound-exe) | No Way Through, Said the Model | 25 doors, one for each place that must stay out of reach. The four orange ones opened by movement alone, the three pale ones with the help of one enemy hit |
 | [**PAPER-KIT**](https://saulofilho.github.io/my-library/#paper-kit) | Stating a Number Twice, and What a Source Check Misses | An open ledger with a row for each of 14 kinds of error: the share caught before the repair on the left, after it on the right. Orange means none |
+| [**MCP METHOD**](https://saulofilho.github.io/my-library/#mcp-method) | Testing MCP Servers for Broken Access Control and Prompt Injection | A matrix of the read tools against three id forms. Each gold cell is a cross-tenant probe that came back “not found”: ten in all, and not one leak |
 
 The size of a book means something too. The more pages in the paper, the thicker the spine; the more words, the taller the book.
 
