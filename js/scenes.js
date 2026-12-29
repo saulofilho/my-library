@@ -11,24 +11,6 @@ const inside = (p, a, f) => { p.x.save(); p.x.beginPath(); p.x.rect(a.x, a.y, a.
 const YELLOW = ["#6b3a06", "#b4700c", "#e8a916", "#ffd633", "#fff29a"];
 
 const SCENE = {
-  "acid-engineer"(p, a) {   // the mouth is filter 1, as measured
-    const cy = Math.round((a.t + a.b) / 2) - 3, r = Math.min(39, (a.b - a.t >> 1) - 2);
-    wash(p, a.x, a.y, a.w, a.h, ["#2c1504", "#4f2a06", "#7d4a0a", "#a8690f"], (i, j) => { const x = a.x + i - a.m, y = a.y + j - cy, d = Math.hypot(x, y), ray = Math.sin(Math.atan2(y, x) * 14) > 0; return .72 - d / 170 - (ray ? .3 : 0); });
-    for (const [x, l, w] of [[-23, 9, 3], [-13, 3, 2.4], [-4, 7, 2.2], [17, 4, 2.4], [26, 14, 3.4]]) { const e = cy + Math.sqrt(r * r - x * x); body(p, [[a.m + x, e - 9, w * .8, a.m + x, e + l - 3, w * .7], [a.m + x, e + l - 2, w, w * 1.25]], YELLOW, { hi: .9 }); }
-    body(p, [[a.m, cy, r, r]], YELLOW, { lo: .12, hi: 1.05 });
-    for (const s of [-1, 1]) { body(p, [[a.m + s * 12, cy - 11, 4, 9]], ["#1a0d04"], { line: "#7a4a08", flat: true }); p.r(a.m + s * 12 - 2, cy - 17, 2, 4, "#fff29a"); }
-    for (const d of [0, 1, 2]) mouth(p, a.m - 23, cy + 6 + d, 47, 14, "#1a0d04"); p.r(a.m - 25, cy + 6, 3, 5, "#1a0d04"); wash(p, a.m - 24, cy - r + 5, 18, 8, ["#fff9d0"], (i, j) => (Math.hypot((i - 12) / 12, (j - 7) / 5) < 1 && i + j < 15 && (i + j) % 2 ? 1 : null));
-  },
-  germinate(p, a) {   // the soil is the program: 2,016 bits, gold where a bit is on
-    const soil = a.b - 44, m = a.m; sky(p, { ...a, h: soil - a.y }, ["#0d1030", "#181c52", "#2f2a78", "#6a3f8e", "#c8607c", "#f3a35c"], 1.7); const rand = rnd(12); stars(p, a.x, a.y, a.w, soil - a.y - 26, 40, rand);
-    moon(p, a.x + a.w - 17, soil - 27, 9, ["#8a5a72", "#e0a98a", "#ffe9ad", "#fffbe0"]);
-    for (let i = 0; i < 15; i++) { const x = a.x + 3 + i * a.w / 15 + rand() * 4, h = 4 + rand() * 6; if (Math.abs(x - m) < 14) continue; p.r(x, soil - h, 2, h, "#1b1440"); p.r(x - 2, soil - h + 2, 1, 3, "#1b1440"); p.r(x - 1, soil - h + 4, 1, 1, "#1b1440"); p.r(x + 3, soil - h + 1, 1, 3, "#1b1440"); p.r(x + 2, soil - h + 3, 1, 1, "#1b1440"); }
-    p.r(a.x, soil, a.w, a.y + a.h - soil, "#1c0f0c"); p.r(a.x, soil, a.w, 1, "#ffb765"); p.r(a.x, soil + 1, a.w, 1, "#5e2f1c");
-    D.prg.forEach((v, i) => { for (let k = 0; k < 8; k++) p.r(m - 48 + ((i % 6) * 8 + k) * 2, soil + 3 + Math.floor(i / 6), 2, 1, v >> (7 - k) & 1 ? GOLD : i % 5 ? "#2a1612" : "#331b14"); });
-    const G = ["#0d2c1e", "#1d5a34", "#3c9147", "#8fd05a", "#e4f79a"], s = soil; glow(p, m, s - 22, 24, "#ffd98a", .55);
-    body(p, [[m, s + 1, 2.6, m + 1, s - 16, 2], [m + 1, s - 16, 2, m, s - 27, 1.4]], G); body(p, [[m - 11, s - 21, 11, 4.6, .42]], G, { hi: 1.1 }); body(p, [[m + 12, s - 27, 11, 4.6, -.5]], G, { hi: 1.05 }); body(p, [[m, s - 32, 3, 6, .15]], G);
-    p.line(m - 18, s - 24, m - 3, s - 18, "#1d5a34"); p.line(m + 19, s - 30, m + 4, s - 23, "#1d5a34");
-  },
   lagerstatte(p, a) {   // 500 years of rock, the oldest at the foot, and the animal it kept
     const top = a.t + 30, n = 500, h = a.y + a.h - top, rand = rnd(9), C = { d: ["#a8713a", "#9a6533"], w: ["#5b3a22", "#66432a"], f: ["#6d6b4e", "#7a785a"], a: [FIRE, "#e8511f"] };
     sky(p, { ...a, h: top - a.y }, ["#2a1430", "#5d1f3a", "#a8392f", "#e8722c", "#ffc060"], 1.2);
@@ -73,16 +55,6 @@ const SCENE = {
     body(p, [[m + 8, g - 17, 21, 11.5], [m - 11, g - 17, 11, 10], [m - 17, g - 14, 6.5, m - 28, g - 9, 4.2]], F); poly(p, [[m - 13, g - 25], [m - 9, g - 33], [m - 5, g - 24]], F[1]); poly(p, [[m - 11, g - 26], [m - 9, g - 30], [m - 7, g - 25]], F[3]); p.disc(m - 31, g - 9, 2, "#c98a78"); p.r(m - 32, g - 10, 1, 2, INKY); p.r(m - 30, g - 10, 1, 2, INKY);
     p.r(m - 19, g - 19, 3, 3, "#ffe14a"); p.r(m - 18, g - 18, 1, 2, INKY); p.r(m - 25, g - 8, 2, 4, "#fff3d8"); for (let i = 0; i < 9; i++) p.r(m - 8 + Math.sin(i / 2) * 2, g - 25 + i * 2, 2, 2, "#e8cda0");
     for (let i = 0; i < 26; i++) { const x = a.x + i * a.w / 25, l = 5 + rand() * 9; for (let k = 0; k < l; k++) p.r(x + (i % 2 ? k : -k) * .5, foot - (foot - g) - k + 3, 2, 1, k < 3 ? "#0d3526" : i % 3 ? "#1f6a48" : "#3c9160"); } p.r(a.x, g + 1, a.w, foot - g, "#06150f");
-  },
-  "cold-case"(p, a) {   // the skyline is ten and a half minutes of CPU load
-    const foot = a.y + a.h, use = D.cpu.map((v) => (104 - v) / 92.2 * 100), lo = Math.min(...use), hi = Math.max(...use), road = a.b - 21, rand = rnd(8), x0 = a.x + 1, w = a.w - 2;
-    sky(p, { ...a, h: road - a.y }, ["#0c0a0e", "#17141a", "#28232b", "#4a4048", "#7c6b68"], 1.8); moon(p, a.x + 17, a.t + 11, 11, ["#6e625e", "#b8a896", "#efe2c4", "#fffaf0"]);
-    let x = a.x; while (x < a.x + a.w) { const q = 8 + Math.floor(rand() * 11), h = 24 + rand() * 30; p.r(x, road - h, Math.min(q, a.x + a.w - x), h, "#1c181f"); p.r(x, road - h, 1, h, "#3a333c"); for (let j = road - h + 4; j < road - 8; j += 5) for (let i = x + 3; i < x + q - 2 && i < a.x + a.w - 1; i += 4) p.r(i, j, 2, 2, rand() < .22 ? "#e8b85c" : "#28222b"); x += q; }
-    for (let i = 0; i < w; i++) { const s = use.slice(Math.floor(i / w * use.length), Math.max(1, Math.floor((i + 1) / w * use.length))), up = (v) => 6 + (v - lo) / (hi - lo) * 21, t = up(Math.max(...s)), l = up(Math.min(...s)); p.r(x0 + i, road - t, 1, t, "#0a080b"); p.r(x0 + i, road - t, 1, Math.max(1, t - l), i % 7 === 0 ? "#fff3cf" : PALE); if (i % 2) p.r(x0 + i, road - l, 1, Math.max(0, l * .4), "#6e5a3a"); }
-    wash(p, a.x, road, a.w, foot - road, ["#08070a", "#151218", "#2e2830"], (i, j) => .75 - j / 24 + Math.sin(i * .4 + j * 2.1) * .2);
-    const L = a.m + 22; poly(p, [[L - 5, road - 32], [L + 5, road - 32], [L + 23, road + 13], [L - 23, road + 13]], (q, y) => (grain(q, y) < .46 - (y - road + 32) / 150 ? "#ffe2a0" : null)); body(p, [[L, road + 13, 24, 4]], ["#6e5a3a", "#c9a45e", "#ffe9ad"], { line: null }); p.r(L + 24, road - 38, 2, 52, "#0a080b"); p.r(L + 24, road - 38, 1, 52, "#8a7a70"); p.r(L, road - 38, 25, 2, "#0a080b"); p.r(L - 4, road - 36, 10, 3, "#0a080b"); p.r(L - 3, road - 33, 8, 1, "#fffbe0");
-    const g = road + 13, N = "#050406"; body(p, [[L - 4, g - 1, 2, L - 3, g - 12, 3], [L + 3, g - 1, 2, L + 2, g - 12, 3], [L, g - 13, 6.4, L, g - 24, 5], [L, g - 29, 3.4, 4]], [N], { flat: true, line: N }); p.r(L - 7, g - 32, 15, 2, N); p.r(L - 4, g - 37, 9, 5, N); p.r(L - 4, g - 33, 9, 1, "#8f1f1c"); p.r(L - 5, g - 24, 1, 9, "#c9b088"); p.r(L - 7, g - 32, 6, 1, "#c9b088"); p.r(L - 7, g - 27, 3, 1, "#e8e0d0"); p.r(L - 8, g - 27, 1, 1, FIRE); for (let i = 0; i < 8; i++) p.r(L - 9 + Math.sin(i * .9) * 2, g - 30 - i * 2, 1, 1, "#a89a90");
-    for (const [q, l] of [[road + 4, 40], [road + 7, 52]]) for (let i = 0; i < l; i++) if (i < l * .7 || i % 3) p.r(a.x + i, q, 1, 1, FIRE); inside(p, a, () => { for (let i = 0; i < 70; i++) { const X = a.x + rand() * a.w, Y = a.t - 6 + rand() * (a.b - a.t); for (let k = 0; k < 5; k++) p.r(X - k * .4, Y + k, 1, 1, i % 3 ? "#5a525c" : "#9a909a"); } });
   },
   "synth-firmware"(p, a) {   // 24 functions, 24 pins: red refused, green accepted
     const R = new Set([0, 1, 2, 5, 12, 13, 14, 15, 16, 18, 19, 20]), rand = rnd(3), step = Math.floor((a.b - a.t - 6) / 12), H = step * 12 + 4, y = Math.round((a.t + a.b - H) / 2) + 1, w = 40, x = a.m - 20;

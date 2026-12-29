@@ -4,7 +4,8 @@ import { Pen, rnd, boar, cage } from "./pen.js";
 import { spine, skin, GOLD, PALE, DULL } from "./bindings.js";
 import { wood, lamp, globe } from "./bookcase.js";
 import { arrange, thing } from "./props.js";
-import { tone, wash, moon, stars, body, band, METAL } from "./paint.js";
+import { tone, wash, body, band, METAL } from "./paint.js";
+import { pane, flash, lasts, GUESTS } from "./window.js";
 
 // ---- places. u runs along a wall away from the corner, d comes out of it into the room; one unit is one pixel of the art
 const DEPTH = 40, POST = 46, COL = 16, BAY = 322, EYE = 252, ROWS = [[100, 143], [EYE, 212], [EYE + 221, 146], [EYE + 376, 132]], TOP = EYE + 517, CEIL = 880, WIN = 250;
@@ -27,15 +28,6 @@ const rug = () => canvas(420, 300, (p) => {
   for (let x = 16; x < 404; x += 16) for (const y of [20, 280]) for (let k = 0; k < 5; k++) { p.r(x - k, y - 4 + k, k * 2 + 1, 1, x % 32 ? G : C); p.r(x - k, y + 4 - k, k * 2 + 1, 1, x % 32 ? G : C); } for (let y = 36; y < 270; y += 16) for (const x of [20, 400]) for (let k = 0; k < 5; k++) { p.r(x - k, y - 4 + k, k * 2 + 1, 1, y % 32 ? C : G); p.r(x - k, y + 4 - k, k * 2 + 1, 1, y % 32 ? C : G); }
   for (let y = -110; y <= 110; y++) for (let x = -170; x <= 170; x++) { const d = Math.abs(x) / 150 + Math.abs(y) / 96, e = Math.abs(x) % 20 + Math.abs(y) % 20, c = d < .16 ? C : d < .24 ? N : d < .62 ? (e === 20 || (Math.abs(x) % 20 < 3 && Math.abs(y) % 20 < 3) ? G : N) : d < .68 ? C : d < .74 ? R : d < .78 ? G : d > 1.2 && (e < 6 || e === 14) ? N : 0; if (c) p.r(210 + x, 150 + y, 1, 1, c); }
   for (let x = 0; x < 420; x += 4) for (const y of [0, 296]) p.r(x, y, 2, 4, C); for (let i = 0; i < 9000; i++) p.veil((i * 97) % 420, (i * 57) % 300, 1, 1, i % 2 ? "rgba(0,0,0,.25)" : "rgba(255,230,180,.08)");
-});
-const glass = () => canvas(WIN, 520, (p) => {   // the wall shows past the arch. Leaded panes round a moonlit view, coloured glass above
-  const W = WIN, H = 520, m = W / 2, arch = (x, y) => y > m - 10 || Math.hypot(x - m, y - m + 10) < m - 10; 
-  const q = new Pen(W, H); wash(q, 0, 0, W, H, ["#081028", "#10204a", "#1f3d74", "#3f6ea0", "#8ab4c8"], (i, j) => j / H * .95 - .05); stars(q, 0, 0, W, 330, 90, rnd(31), ["#ffffff", "#bcd8ff", "#7c9cd0"]); moon(q, 168, 170, 27, ["#9ab0c8", "#dfe8ea", "#ffffff", "#ffffff"]);
-  const r = rnd(5); for (const [y, c, h] of [[430, "#1c3a5c", 40], [462, "#10243e", 34]]) for (let x = 0; x < W; x++) { const t = Math.sin(x * .045 + y) * h * .4 + Math.sin(x * .13 + y) * 6; q.r(x, y - t, 1, H, c); } for (let x = 6; x < W; x += 9 + r() * 14) { const h = 40 + r() * 60, y = 508; for (let k = 0; k < h; k++) q.r(x - (h - k) * .0 - k * .16, y - h + k, k * .32 + 1, 1, "#081424"); }
-  for (let y = 0; y < 128; y++) for (let x = 0; x < W; x++) { const a = Math.atan2(y - 128, x - m), d = Math.hypot(x - m, y - 128), k = Math.floor((a + Math.PI) / Math.PI * 10), ringN = d < 34 ? 0 : d < 72 ? 1 : 2, C = [["#ffd87a", "#ffb03c"], ["#b8321c", "#e8702c", "#f0a83c"], ["#1c5c8a", "#2a8a8a", "#7a3a9a", "#c8483c"]][ringN]; q.r(x, y, 1, 1, tone([C[(k + ringN) % C.length], C[(k + ringN) % C.length], "#fff0c0"], .3 + ((x + y) % 23) / 60, x, y)); const f = (a + Math.PI) / Math.PI * 10 % 1; if (Math.abs(d - 34) < 1.5 || Math.abs(d - 72) < 1.5 || (d > 34 && (f * d * .31 < 2.4))) q.r(x, y, 1, 1, "#0b0706"); }
-  for (let y = 128; y < H; y++) for (let x = 0; x < W; x++) if ((x + y) % 34 === 0 || (x - y + 3400) % 34 === 0) q.r(x, y, 1, 1, "#0b0c14"); for (const x of [Math.round(m / 2) + 4, m - 3, Math.round(m * 1.5) - 8]) q.r(x, 128, x === m - 3 ? 6 : 4, H, "#140b08"); for (const y of [126, 300]) q.r(0, y, W, 5, "#140b08");
-  for (let y = 12; y < H - 14; y++) for (let x = 12; x < W - 12; x++) if (arch(x, y) && (y > m || Math.hypot(x - m, y - m) < m - 13)) p.x.drawImage(q.c, x, y, 1, 1, x, y, 1, 1);
-  for (let y = 0; y < H; y++) for (const s of [0, 1]) { const e = y < m ? m - Math.sqrt(Math.max(0, (m - 6) ** 2 - (y - m) ** 2)) : 6; for (let k = 0; k < 7; k++) p.r(s ? W - 1 - e - k : e + k, y, 1, 1, ["#0b0706", "#c08050", "#8a5030", "#6a3820", "#8a5030", "#4a2414", "#0b0706"][k]); } p.r(0, H - 16, W, 16, "#6a3820"); p.r(0, H - 16, W, 2, "#c08050"); p.r(0, H - 3, W, 3, "#0b0706");
 });
 const pagesTop = () => canvas(64, 32, (p) => { p.r(0, 0, 64, 32, "#cbb484"); for (let x = 0; x < 64; x += 2) p.r(x, 0, 1, 32, x % 6 ? "#a88c5c" : "#e8d8ac"); });
 const openBook = () => canvas(120, 78, (p) => { p.r(0, 0, 120, 78, "#5a1c18"); wash(p, 3, 3, 114, 72, ["#a88458", "#dcc290", "#f4e6bc", "#fff8dc"], (i) => .95 - Math.max(0, 1 - Math.abs(i - 57) / 16) * .7); for (let j = 12; j < 66; j += 5) for (const x of [11, 66]) p.r(x, j, j % 4 ? 43 : 34, 1, "#7a5a3c"); p.r(13, 16, 24, 22, "#8a4a2c"); p.r(15, 18, 20, 18, "#dcc290"); p.r(60, 3, 1, 72, "#5a3a24"); p.r(76, 40, 4, 40, "#a8241c"); });
@@ -62,7 +54,7 @@ class Mesh {
 const BACK = { at: (u, y, d) => [-u, y, d], out: [0, 0, 1], along: [-1, 0, 0], flip: true }, RIGHT = { at: (u, y, d) => [-d, y, u], out: [-1, 0, 0], along: [0, 0, 1], flip: false };
 
 function furnish(papers, spines) {
-  const M = new Mesh(), rand = rnd(42), boxes = [], flames = [], T = { back: board("back", true, 3), dark: board("dark", true, 4), mid: board("mid", true, 6), lit: board("lit", false, 7), litv: board("lit", true, 8), pillar: pillar(), cornice: cornice(), cup: cupboard(), wall: plaster(), floor: floor(), pages: pagesTop(), rug: rug(), glass: glass() };
+  const M = new Mesh(), rand = rnd(42), boxes = [], flames = [], T = { back: board("back", true, 3), dark: board("dark", true, 4), mid: board("mid", true, 6), lit: board("lit", false, 7), litv: board("lit", true, 8), pillar: pillar(), cornice: cornice(), cup: cupboard(), wall: plaster(), floor: floor(), pages: pagesTop(), rug: rug() }, view = pane();
   const leathers = {}, hide = (c) => (leathers[c] ??= canvas(32, 32, (p) => { const r = rnd(9); p.r(0, 0, 32, 32, c); for (let i = 0; i < 110; i++) p.veil(r() * 32 | 0, r() * 32 | 0, 1, 1, i % 2 ? "rgba(255,225,180,.1)" : "rgba(0,0,0,.22)"); }));
   const half = (() => { let sum = 0; const all = spines.reduce((s, c) => s + c.width, 0); let i = 0; while (i < spines.length && sum + spines[i].width / 2 < all / 2) sum += spines[i++].width; return i; })();
   const tome = (W, u, y, c, colour, d, o = {}) => M.box(W, u, u + c.width, y, y + c.height, 6, d, { front: c, side: hide(colour), top: T.pages, whole: true }, o);
@@ -83,7 +75,7 @@ function furnish(papers, spines) {
   const w0 = u2 + 26, w1 = w0 + WIN, u3 = w1 + 26; column(BACK, u3); bay(BACK, u3 + COL); column(BACK, u3 + COL + BAY); bay(BACK, u3 + COL * 2 + BAY); crown(BACK, u3, u3 + BAY * 2 + COL * 3);
   // the window, its wall and its seat
   M.quad(BACK.at(u3 + 1200, CEIL, 0), BACK.at(0, CEIL, 0), BACK.at(u3 + 1200, 0, 0), T.wall, BACK.out, { rep: [u3 + 1200, CEIL, 0] }); M.quad(RIGHT.at(0, CEIL, 0), RIGHT.at(1500, CEIL, 0), RIGHT.at(0, 0, 0), T.wall, RIGHT.out, { rep: [1500, CEIL, 0] });
-  M.quad(BACK.at(w1, 640, 4), BACK.at(w0, 640, 4), BACK.at(w1, 120, 4), T.glass, BACK.out, { ao: 9 }); M.box(BACK, u2, u3, 0, 84, 0, 74, { front: T.mid, side: T.mid, top: T.lit }); const wine = cloth("#6a1c22"), sage = cloth("#33523c"); M.box(BACK, u2 + 6, u3 - 6, 84, 98, 4, 72, { front: wine }); M.box(BACK, u3 - 74, u3 - 18, 98, 142, 8, 24, { front: sage });
+  M.quad(BACK.at(w1, 640, 4), BACK.at(w0, 640, 4), BACK.at(w1, 120, 4), view.c, BACK.out, { ao: 9 }); M.box(BACK, u2, u3, 0, 84, 0, 74, { front: T.mid, side: T.mid, top: T.lit }); const wine = cloth("#6a1c22"), sage = cloth("#33523c"); M.box(BACK, u2 + 6, u3 - 6, 84, 98, 4, 72, { front: wine }); M.box(BACK, u3 - 74, u3 - 18, 98, 142, 8, 24, { front: sage });
   // floor, rug, beams
   M.quad([-1900, 0, 0], [0, 0, 0], [-1900, 0, 1500], T.floor, [0, 1, 0], { rep: [1900, 1500, 0] }); M.quad([-690, 1.5, 170], [-150, 1.5, 170], [-690, 1.5, 556], T.rug, [0, 1, 0], {}); M.quad([-1900, CEIL, 1500], [0, CEIL, 1500], [-1900, CEIL, 0], T.dark, [0, -1, 0], { ao: .6, rep: [1900, 1500, 0] }); for (let x = 180; x < 1900; x += 260) M.box(BACK, x, x + 34, CEIL - 34, CEIL, 0, 1500, { front: T.mid, side: T.mid, under: true, notop: true }, { ao: .8 });
   // the desk under the window
@@ -93,7 +85,7 @@ function furnish(papers, spines) {
   // the ladder against the second bay on the right, and a few things on the floor
   const lu = u2 + 70, foot = 190, head = 52, high = TOP - 6; for (const u of [lu, lu + 78]) M.beam([-foot, 0, u], [-head, high, u], 5, T.litv, [0, 0, 1]); for (let i = 1; i < 14; i++) { const t = i / 14, x = -(foot + (head - foot) * t), y = high * t; M.beam([x, y, lu], [x, y, lu + 78], 4, T.lit, [0, 1, 0]); }
   M.card(BACK, 118, 0, 150, globe(), 1.9); M.card(RIGHT, u1 + 250, 0, 96, boar(), 1.3); M.card(BACK, u2 + 44, 98, 44, cage(), 1.4); { let y = 0; for (const [w, c, dx] of [[74, "#5b2318", 0], [66, "#24324a", 5], [70, "#2f4a34", -3], [58, "#6a4220", 6]]) { M.box(BACK, 250 + dx, 250 + dx + w, y, y + 13, 84, 134, { front: hide(c), side: T.pages, top: hide(c) }); y += 13; } M.card(BACK, 288, y, 108, thing("skull"), 1.1); }
-  return { M, boxes, flames, window: [w0, w1] };
+  return { M, boxes, flames, view, window: [w0, w1] };
 }
 
 // ---- matrices, column by column
@@ -107,7 +99,7 @@ uniform mat4 m; uniform vec4 pull[32]; out vec2 v; out vec3 w, nn; out float ao,
 void main(){ vec3 q=p; hot=0.; int i=int(ai.y); if(i>=0){ q+=pull[i].xyz; hot=pull[i].w; } v=uv; w=q; nn=n; ao=ai.x; r=rc; gl_Position=m*vec4(q,1.); }`;
 const LAMPS = 14, FS = `#version 300 es
 precision highp float; in vec2 v; in vec3 w, nn; in float ao, hot; flat in vec4 r; out vec4 o;
-uniform sampler2D t; uniform vec2 ts; uniform vec4 lamp[${LAMPS}]; uniform vec3 tint[${LAMPS}]; uniform int count; uniform float on; uniform vec3 eye; uniform vec2 win;
+uniform sampler2D t; uniform vec2 ts; uniform vec4 lamp[${LAMPS}]; uniform vec3 tint[${LAMPS}]; uniform int count; uniform float on; uniform vec3 eye; uniform vec2 win; uniform vec3 flash;
 void main(){
   vec2 a = r.xy + (r.z>0. ? mod(v, r.zw) : v*-1.*0. + v); vec4 c=texture(t, a/ts); if(c.a<.5) discard;
   if(ao>5.){ o=vec4(c.rgb*(on>.5?.82:1.1),1.); return; }
@@ -117,7 +109,7 @@ void main(){
   vec3 M=normalize(vec3(-.38,.62,-.78)); float k=w.z/-M.z; vec3 s=w+M*k; float x=-s.x-win.x, W=win.y-win.x, m=W*.5; float in_=0.;
   if(k>0. && x>12. && x<W-12. && s.y>136. && s.y<628.){ float up=s.y-(640.-m); if(up<0.||length(vec2(x-m,up))<m-12.) in_=1.; if(abs(x-m)<4.||abs(abs(x-m)-m*.5)<3.||abs(s.y-337.)<4.||abs(s.y-512.)<4.) in_=0.; }
   l+=vec3(.42,.62,1.)*in_*max(0.,dot(n,M)+.12)*mix(2.6,.7,on);
-  l+=vec3(.22,.36,.66)*mix(1.6,.4,on)*max(0.,.6+.4*dot(n,normalize(vec3(-(win.x+m),400.,60.)-w)))/(1.+dot(w-vec3(-(win.x+m),380.,40.),w-vec3(-(win.x+m),380.,40.))/90000.);
+  l+=(vec3(.22,.36,.66)*mix(1.6,.4,on)+flash)*max(0.,.6+.4*dot(n,normalize(vec3(-(win.x+m),400.,60.)-w)))/(1.+dot(w-vec3(-(win.x+m),380.,40.),w-vec3(-(win.x+m),380.,40.))/90000.);
   float dark=ao*mix(.72,1.,smoothstep(0.,60.,w.y+20.)); l*=dark; l+=hot*vec3(.5,.42,.28); l=mix(1.55*(1.-exp(-l*.95)),2.1*(1.-exp(-l*.74)),on);
   o=vec4(c.rgb*l*1.12,1.);
 }`;
@@ -133,7 +125,7 @@ export class Room {
   constructor(el, papers, { onPick, on = true }) {
     Object.assign(this, { el, papers, on, hot: -1, away: -1, up: papers.map(() => 0), mouse: [0, 0], sway: [0, 0], place: "room", seen: true, time: 0 });
     this.c = document.createElement("canvas"); this.c.setAttribute("aria-hidden", "true"); const gl = this.gl = this.c.getContext("webgl2", { antialias: false, alpha: false }); if (!gl) throw new Error("no webgl2");
-    this.spines = papers.map(spine); const { M, boxes, flames, window: win } = furnish(papers, this.spines); this.boxes = boxes; this.build(M); this.win = win;
+    this.spines = papers.map(spine); const { M, boxes, flames, view, window: win } = furnish(papers, this.spines); this.boxes = boxes; this.view = view; this.guest = null; this.bag = []; this.build(M); this.win = win;
     this.lamps = [[-205, 640, 150, 150, 1], [-150, 640, 205, 150, 1], [-150, 640, 545, 150, .9], [-1010, 620, 170, 170, .7], ...flames.sort((a, b) => b[3] - a[3]).slice(0, LAMPS - 4).map(([x, y, z, k]) => [x, y, z, 60 + k * 45, k, 1])];
     el.prepend(this.c); this.btn = papers.map((b, i) => { const q = document.createElement("button"); q.type = "button"; q.className = "tome"; q.onclick = () => onPick(i); q.onpointerenter = q.onfocus = () => { this.hot = i; this.wake(); }; q.onpointerleave = q.onblur = () => { this.hot = -1; this.wake(); }; el.append(q); return q; });
     const calm = this.calm = matchMedia("(prefers-reduced-motion:reduce)"); el.addEventListener("pointermove", (e) => { if (calm.matches || e.pointerType === "touch") return; const r = el.getBoundingClientRect(); this.mouse = [(e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / r.height * 2 - 1]; });
@@ -143,7 +135,7 @@ export class Room {
   build(M) {
     const gl = this.gl, S = 2048, sheet = document.createElement("canvas"); sheet.width = sheet.height = S; const g = sheet.getContext("2d"), all = [...new Set(M.q.map((q) => q.tex))].sort((a, b) => b.height - a.height || b.width - a.width), at = new Map(); let x = 0, y = 0, h = 0, rows = [];
     for (const c of all) { let r = rows.find((r) => r.x + c.width + 2 <= S && c.height <= r.h && c.height > r.h * .7); if (!r) { r = { x: 0, y, h: c.height }; rows.push(r); y += c.height + 2; if (y > S) throw new Error("the texture sheet is full"); } g.drawImage(c, r.x, r.y); at.set(c, [r.x, r.y]); r.x += c.width + 2; }
-    const V = [], I = []; M.q.forEach((q, n) => { const [ax, ay] = at.get(q.tex), W = q.tex.width, H = q.tex.height, d = q.b.map((v, i) => v + q.c[i] - q.a[i]), rep = q.rep, off = rep ? [(rep[2] * 13) % W, (rep[2] * 29) % H] : [0, 0], w = rep ? rep[0] : W, t = rep ? rep[1] : H; [[q.a, 0, 0], [q.b, w, 0], [q.c, 0, t], [d, w, t]].forEach(([p, u, v], i) => V.push(...p, u + off[0], v + off[1], ...q.n, q.ao[i], q.id, ax, ay, rep ? W : 0, rep ? H : 0)); const k = n * 4; I.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); });
+    this.pane = at.get(this.view.c); const V = [], I = []; M.q.forEach((q, n) => { const [ax, ay] = at.get(q.tex), W = q.tex.width, H = q.tex.height, d = q.b.map((v, i) => v + q.c[i] - q.a[i]), rep = q.rep, off = rep ? [(rep[2] * 13) % W, (rep[2] * 29) % H] : [0, 0], w = rep ? rep[0] : W, t = rep ? rep[1] : H; [[q.a, 0, 0], [q.b, w, 0], [q.c, 0, t], [d, w, t]].forEach(([p, u, v], i) => V.push(...p, u + off[0], v + off[1], ...q.n, q.ao[i], q.id, ax, ay, rep ? W : 0, rep ? H : 0)); const k = n * 4; I.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); });
     const make = (v, f) => { const p = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const q = gl.createShader(k); gl.shaderSource(q, s); gl.compileShader(q); if (!gl.getShaderParameter(q, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(q)); gl.attachShader(p, q); } gl.linkProgram(p); return p; };
     this.p1 = make(VS, FS); this.p2 = make(V2, F2); this.n = I.length; this.u = (p, n) => gl.getUniformLocation(p, n);
     this.va = gl.createVertexArray(); gl.bindVertexArray(this.va); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(V), gl.STATIC_DRAW); let o = 0; [3, 2, 3, 2, 4].forEach((n, i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 56, o); o += n * 4; }); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(I), gl.STATIC_DRAW);
@@ -162,18 +154,24 @@ export class Room {
     const gl = this.gl; if (this.lost || !this.fb) return; const m = this.m = this.matrix(), pull = new Float32Array(32 * 4); this.boxes.forEach((b, i) => { const v = this.up[i]; pull.set([b.W.out[0] * v * 20, i === this.away ? -5000 : v * 2, b.W.out[2] * v * 20, v * .7], i * 4); });
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb); gl.viewport(0, 0, this.W * this.ss, this.H * this.ss); gl.enable(gl.DEPTH_TEST); gl.clearColor(.03, .015, .02, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(this.p1); const u = (n) => this.u(this.p1, n);
     const L = [], C = []; for (const [x, y, z, r, k, fire] of this.lamps) { const f = fire && !this.calm.matches ? .9 + .1 * Math.sin(now * .011 + x) * Math.sin(now * .0047 + z) : 1, b = this.on ? k * f : 0; L.push(x, y, z, r); C.push(1.9 * b, 1.3 * b, .78 * b); }
-    gl.uniformMatrix4fv(u("m"), false, m); gl.uniform4fv(u("pull"), pull); gl.uniform4fv(u("lamp"), L); gl.uniform3fv(u("tint"), C); gl.uniform1i(u("count"), this.lamps.length); gl.uniform1f(u("on"), this.on ? 1 : 0); gl.uniform2f(u("ts"), this.S, this.S); gl.uniform2f(u("win"), ...this.win); gl.bindTexture(gl.TEXTURE_2D, this.tex); gl.bindVertexArray(this.va); gl.drawElements(gl.TRIANGLES, this.n, gl.UNSIGNED_INT, 0);
+    gl.uniformMatrix4fv(u("m"), false, m); gl.uniform4fv(u("pull"), pull); gl.uniform4fv(u("lamp"), L); gl.uniform3fv(u("tint"), C); gl.uniform1i(u("count"), this.lamps.length); gl.uniform1f(u("on"), this.on ? 1 : 0); gl.uniform2f(u("ts"), this.S, this.S); gl.uniform2f(u("win"), ...this.win); gl.uniform3f(u("flash"), ...(this.guest ? flash(this.guest.who, this.guest.t) : [0, 0, 0])); gl.bindTexture(gl.TEXTURE_2D, this.tex); gl.bindVertexArray(this.va); gl.drawElements(gl.TRIANGLES, this.n, gl.UNSIGNED_INT, 0);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.W, this.H); gl.disable(gl.DEPTH_TEST); gl.useProgram(this.p2); gl.bindTexture(gl.TEXTURE_2D, this.ft); gl.bindVertexArray(this.vq); gl.drawArrays(gl.TRIANGLES, 0, 3);
     this.boxes.forEach((b, i) => { const r = this.where(i), s = this.btn[i].style; s.transform = `translate(${r.x}px,${r.y}px)`; s.width = r.w + "px"; s.height = r.h + "px"; });
   }
   where(i) { const b = this.boxes[i], m = this.m, xs = [], ys = []; for (const u of [b.u0, b.u1]) for (const y of [b.y0, b.y1]) { const p = b.W.at(u, y, b.d), q = [0, 1, 3].map((r) => m[r] * p[0] + m[4 + r] * p[1] + m[8 + r] * p[2] + m[12 + r]); xs.push((q[0] / q[2] * .5 + .5) * this.W * this.k); ys.push((.5 - q[1] / q[2] * .5) * this.H * this.k); } const x = Math.min(...xs), y = Math.min(...ys); return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y }; }
-  wake() { if (this.raf || !this.fb) return; const step = (now) => { this.raf = 0; if (!this.seen || document.hidden) return; const more = this.move(now); if (more || now - this.time > 90) { this.time = now; this.frame(now); } if (more || !this.calm.matches) this.raf = requestAnimationFrame(step); }; this.raf = requestAnimationFrame(step); }
+  wake() { if (this.raf || !this.fb) return; const step = (now) => { this.raf = 0; if (!this.seen || document.hidden) return; const more = this.move(now); if (more || now - this.time > (this.guest ? 45 : 90)) { this.time = now; this.frame(now); } if (more || !this.calm.matches) this.raf = requestAnimationFrame(step); }; this.raf = requestAnimationFrame(step); }
   move(now) {   // everything eases towards where it wants to be
     let on = false; const calm = this.calm.matches; this.up = this.up.map((v, i) => { const t = i === this.hot && i !== this.away ? 1 : 0; if (calm || Math.abs(t - v) < .02) return t; on = true; return v + (t - v) * .22; });
     this.sway = this.sway.map((v, i) => { const t = this.mouse[i]; if (Math.abs(t - v) < .004) return v; on = true; return v + (t - v) * .06; });
+    if (this.guest) { const g = this.guest, t = (now - (g.start ??= now + 700)) / lasts(g.who); if (t >= 1) { this.guest = null; this.paint(); on = true; } else { this.paint(g.who, calm ? .5 : Math.max(0, t)); on ||= calm; } }
     if (this.trip) { const t = calm ? 1 : Math.min(1, (now - (this.trip.start ??= now)) / 1100), e = t * t * (3 - 2 * t), { from, dest } = this.trip, mix = (a, b) => a.map((v, i) => v + (b[i] - v) * e); this.cam = { at: mix(from.at, dest.at), to: mix(from.to, dest.to), wide: from.wide + (dest.wide - from.wide) * e }; on = true; if (t === 1) this.trip = null; } return on;
   }
   go(name) { if (!VIEWS[name]) return; this.place = name; this.trip = { from: this.cam, dest: VIEWS[name] }; this.wake(); }
+  paint(who, t = 0) { const gl = this.gl; if (this.guest) this.guest.t = t; this.view.draw(who, t); if (this.lost) return; gl.bindTexture(gl.TEXTURE_2D, this.tex); gl.texSubImage2D(gl.TEXTURE_2D, 0, ...this.pane, gl.RGBA, gl.UNSIGNED_BYTE, this.view.c); }
+  visit(who) {   // somebody passes outside; nobody comes twice before all of them have come once
+    if (!this.bag.length) { this.bag = GUESTS.map((g) => [Math.random(), g]).sort((a, b) => a[0] - b[0]).map((q) => q[1]); if (this.bag.at(-1) === this.last) this.bag.reverse(); }
+    this.last = who ?? this.bag.pop(); this.guest = { who: this.last, t: 0 }; this.wake();
+  }
   take(i) { this.away = i; this.hot = -1; this.frame(performance.now()); this.wake(); }
   rect(i) { const r = this.where(i), o = this.el.getBoundingClientRect(); return { left: o.left + r.x, top: o.top + r.y, width: r.w, height: r.h }; }
   light(on) { this.on = on; this.frame(performance.now()); this.wake(); }

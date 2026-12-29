@@ -1,6 +1,7 @@
 // The front boards, the marbled endpapers and the reading desk.
+import D from "./data.js";
 import { Pen, rnd } from "./pen.js";
-import { leather, skin, ring, GOLD, PALE, DULL } from "./bindings.js";
+import { leather, skin, ring, mouth, GOLD, PALE, DULL, FIRE } from "./bindings.js";
 import { title, length, steps, band, cap, METAL } from "./paint.js";
 import { scene } from "./scenes.js";
 import { wood } from "./bookcase.js";
@@ -9,13 +10,35 @@ import { relight } from "./light.js";
 const LINES = { "acid-engineer": ["ACID", "ENGINEER"], "exposure-canary": ["EXPOSURE", "CANARY"], "pentest-harness": ["PENTEST", "HARNESS"], "cold-case": ["COLD", "CASE"], "synth-firmware": ["SYNTH", "FIRMWARE"], "prompt-ptbr": ["PROMPT", "PT-BR"], "spectral-relief": ["SPECTRAL", "RELIEF"], scopehound: ["SCOPE", "HOUND"], "hound-exe": ["HOUND", ".EXE"], "paper-kit": ["PAPER", "KIT"], "mcp-method": ["MCP", "METHOD"], "hardened-mcp": ["HARDENED", "MCP"] };
 // how each book is dressed: the tile of its border, the metal and shape of its corners, the metal of its lettering
 const GILT = ["#a85c14", "#e2962c", "#ffce58", "#ffec9c", "#fffbe0"], CREAM = ["#c08a58", "#ecc48a", "#ffe9b8", "#fff8e0", "#ffffff"], ICE = ["#5f8a98", "#a0c8c8", "#d8f0e4", "#f4fff8", "#ffffff"], EMBER = ["#a8240c", "#e8501c", "#ff9a3c", "#ffd878", "#fff8d0"];
-const DRESS = {
-  "acid-engineer": ["steps", "brass", 1, GILT], germinate: ["vine", "copper", 0, GILT], lagerstatte: ["bone", "copper", 1, CREAM], "exposure-canary": ["chain", "brass", 0, GILT], "pentest-harness": ["teeth", "steel", 1, EMBER], caipora: ["leaf", "green", 0, GILT], "cold-case": ["deco", "iron", 1, CREAM],
+const DRESS = { lagerstatte: ["bone", "copper", 1, CREAM], "exposure-canary": ["chain", "brass", 0, GILT], "pentest-harness": ["teeth", "steel", 1, EMBER], caipora: ["leaf", "green", 0, GILT],
   "synth-firmware": ["trace", "steel", 0, GILT], "prompt-ptbr": ["quill", "copper", 0, GILT], "spectral-relief": ["wave", "silver", 0, ICE], scopehound: ["paw", "brass", 1, CREAM], "hound-exe": ["teeth", "iron", 0, EMBER], "paper-kit": ["weave", "brass", 1, CREAM], "mcp-method": ["orbit", "silver", 1, GILT], "hardened-mcp": ["twigs", "steel", 1, ICE],
 };
 function corner(p, x, y, sx, sy, c) { for (const [a, b, w, h] of [[0, 0, 9, 1], [0, 0, 1, 9], [3, 3, 5, 1], [3, 3, 1, 5], [6, 6, 2, 2], [11, 0, 2, 1], [0, 11, 1, 2]]) p.r(sx > 0 ? x + a : x - a - w + 1, sy > 0 ? y + b : y - b - h + 1, w, h, c); }
 
+// three books keep a plain board: gold tooling on bare leather, the emblem drawn from the paper's own data
+const EMBLEM = {
+  "acid-engineer"(p, m, y, h) { const r = Math.min(40, h >> 1), c = y + (h >> 1); for (const d of [0, 1, 4]) ring(p, m, c, r - d, d === 4 ? DULL : PALE); p.r(m - 15, c - 19, 5, 13, PALE); p.r(m + 11, c - 19, 5, 13, PALE); for (const d of [0, 1]) mouth(p, m - 23, c + 5 + d, 47, 14, PALE); },
+  germinate(p, m, y, h) { const x = m - 48, t = y + ((h - 84) >> 1); D.prg.forEach((b, i) => { for (let k = 0; k < 8; k++) if (b >> (7 - k) & 1) p.r(x + ((i % 6) * 8 + k) * 2, t + Math.floor(i / 6) * 2, 2, 2, GOLD); }); },
+  "cold-case"(p, m, y, h) {
+    const w = 108, x = m - 54, base = y + h - 8, use = D.cpu.map((v) => (104 - v) / 92.2 * 100), min = Math.min(...use), up = (v) => 4 + (v - min) / (Math.max(...use) - min) * (h - 26); for (let i = 0; i < w; i += 1) { const s = use.slice(Math.floor(i / w * use.length), Math.floor((i + 1) / w * use.length)), top = up(Math.max(...s)), low = up(Math.min(...s)); p.r(x + i, base - top, 1, Math.max(1, top - low), PALE); if (i % 2) p.r(x + i, base - low, 1, Math.max(0, low), DULL); }
+    p.r(x, base + 2, w, 1, FIRE); p.r(x, base + 4, w, 1, FIRE);
+  },
+};
+function centred(p, t, y, c, s) { let x = Math.round((p.w - length(t) * s) / 2); const st = steps(t); [...t].forEach((ch, i) => { p.text(ch, x, y, c, { s }); x += st[i] * s; }); }
+function plain(b, i, h) {
+  const w = Math.round(h * .785), p = new Pen(w, h), hi = GOLD, lo = DULL; leather(p, skin(b.id), i + 40);
+  p.veil(0, 0, 4, h, "rgba(0,0,0,.3)"); p.veil(5, 0, 2, h, "rgba(0,0,0,.34)"); p.veil(7, 0, 1, h, "rgba(255,230,190,.14)");   // the joint
+  p.veil(0, 0, w, 1, "rgba(255,230,190,.25)"); p.veil(w - 1, 0, 1, h, "rgba(0,0,0,.4)"); p.veil(0, h - 2, w, 2, "rgba(0,0,0,.4)");
+  const L = 12, R = w - 6, T = 6, B = h - 7; for (const [d, c] of [[0, hi], [2, lo]]) { p.r(L + d, T + d, R - L - d * 2, 1, c); p.r(L + d, B - d, R - L - d * 2, 1, c); p.r(L + d, T + d, 1, B - T - d * 2, c); p.r(R - d - 1, T + d, 1, B - T - d * 2 + 1, c); }
+  corner(p, L + 5, T + 5, 1, 1, hi); corner(p, R - 6, T + 5, -1, 1, hi); corner(p, L + 5, B - 5, 1, -1, hi); corner(p, R - 6, B - 5, -1, -1, hi);
+  const q = new Pen(w - 6, h), lines = LINES[b.id] ?? (length(b.name) * 2 <= w - 34 ? [b.name] : null), s = lines ? 2 : 1; let y = length((lines ?? [b.name])[0]) * s > w - 50 ? 25 : 20;   // a wide first line starts below the corner ornaments; all centred on the board, not on the joint
+  for (const t of lines ?? [b.name]) { centred(q, t, y, PALE, length(t) * s <= w - 28 ? s : 1); y += 12 * s; }
+  y += 4; q.r((q.w >> 1) - 14, y, 29, 1, lo); q.r((q.w >> 1) - 1, y - 1, 3, 3, hi); y += 8; const foot = h - 32; EMBLEM[b.id]?.(q, q.w >> 1, y, foot - y);
+  centred(q, "SAULO FILHO", h - 27, hi, 1); p.x.drawImage(q.c, 6, 0); return p.c;
+}
+
 export function cover(b, i, h) {
+  if (EMBLEM[b.id]) return plain(b, i, h);
   const w = Math.round(h * .785), p = new Pen(w, h), [tile, metal, form, letters] = DRESS[b.id] ?? ["weave", "brass", 0, GILT], M = METAL[metal]; leather(p, skin(b.id), i + 40);
   p.veil(0, 0, 4, h, "rgba(0,0,0,.3)"); p.veil(5, 0, 2, h, "rgba(0,0,0,.34)"); p.veil(7, 0, 1, h, "rgba(255,230,190,.14)");   // the joint
   p.veil(0, 0, w, 1, "rgba(255,230,190,.25)"); p.veil(w - 1, 0, 1, h, "rgba(0,0,0,.4)"); p.veil(0, h - 2, w, 2, "rgba(0,0,0,.4)");

@@ -12,6 +12,8 @@
 
 The page opens in a small library in 3D, drawn as pixel art. The fifteen papers stand at eye level, on both sides of the corner. Five buttons move you around the room: the whole room, the corner, the left case, the right case and the window. Point at a book to read its title.
 
+Go to the window and somebody passes outside: a witch, a flying saucer, a one-eyed traveller on a rocket bicycle, a flying night postman, or fireworks that light the room. The order changes, and nobody comes back before all five have come.
+
 | The corner | The window |
 | --- | --- |
 | ![The corner where the two bookcases meet, the papers at eye level](img/readme/corner.webp) | ![The desk with an open book and a lamp, under the window](img/readme/window.webp) |
@@ -41,9 +43,9 @@ With a finger or a mouse, drag the page to turn it. Every book has its own addre
 
 ## What the gold says
 
-![The fifteen covers, each a painted scene in a gold border with metal corners](img/readme/covers.webp)
+![The fifteen covers, twelve painted scenes in gold borders with metal corners and three plain leather boards](img/readme/covers.webp)
 
-Each cover is a scene with the paper's data inside it: the bars of the canary's cage are the 24 orders, the windows of the castle are the 13 spellings, the soil under the seedling is the 252-byte program. The same picture is stamped small on the head and foot of the spine.
+Twelve covers are scenes with the paper's data inside them: the bars of the canary's cage are the 24 orders, the windows of the castle are the 13 spellings. ACID ENGINEER, GERMINATE and COLD CASE keep a plain leather board tooled in gold: a mouth, the 252-byte program bit by bit, the load of the processor. Every spine carries a small stamp at its head and foot.
 
 | Book | Paper | On the leather |
 | --- | --- | --- |
@@ -87,6 +89,7 @@ Plain HTML, CSS and JavaScript, with no framework and nothing to build before it
 | --- | --- |
 | `js/papers.js` | the papers: titles, page counts, and what to say about each |
 | `js/data.js` | the measurements the gold is drawn from |
+| `js/window.js` | the window of the library and whoever passes outside |
 | `js/bindings.js`, `js/covers.js` | the spines; the covers, the marbled paper and the desk |
 | `js/scenes.js`, `js/paint.js` | the picture on each cover; the brushes, lettering, borders and metal corners |
 | `js/room.js` | the library in 3D: the furniture, the light, the places to stand |

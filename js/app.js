@@ -28,7 +28,7 @@ let last = -1, pushed = false, cameFrom = null, source = shelf, room = null;
 const hall = $("#room"), tag = $("#tag"), places = $("#places");
 try { room = new Room(hall, PAPERS, { on: lit, onPick: (i) => { location.hash = PAPERS[i].id; } }); } catch (e) { console.warn("No 3D library:", e.message); hall.remove(); root.classList.add("flat"); }
 if (room) {
-  for (const n of PLACES) { const b = document.createElement("button"); b.type = "button"; b.dataset.t = n; b.dataset.place = n; b.onclick = () => stand(n); places.append(b); }
+  for (const n of PLACES) { const b = document.createElement("button"); b.type = "button"; b.dataset.t = n; b.dataset.place = n; b.onclick = () => { stand(n); if (n === "desk") room.visit(); }; places.append(b); }
   room.btn.forEach((b, i) => { const show = () => { const r = room.where(i); tag.querySelector("b").textContent = PAPERS[i].name; tag.querySelector("span").textContent = PAPERS[i].title; tag.hidden = false; const w = tag.offsetWidth, x = Math.max(8, Math.min(hall.clientWidth - w - 8, r.x + r.w / 2 - w / 2)); tag.style.transform = `translate(${Math.round(x)}px, ${Math.round(Math.max(70, r.y - tag.offsetHeight - 22))}px)`; }, hide = () => { tag.hidden = true; }; b.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && show()); b.addEventListener("focus", () => b.matches(":focus-visible") && show()); b.addEventListener("pointerleave", hide); b.addEventListener("blur", hide); });
   stand(root.clientWidth < 700 ? "corner" : "room");
 }

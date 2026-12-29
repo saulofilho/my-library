@@ -23,7 +23,7 @@ async function camera() {
 async function stills() {
   const { js, size, webp, open } = await camera(), next = `document.querySelector("[data-do=next]").click();await wait(1500)`;
   await size(1440, 900); const stand = (n) => `document.querySelector("[data-place=${n}]").click();await wait(1800)`;
-  await open(); await sleep(1500); await webp("room"); await js(stand("corner")); await webp("corner"); await js(stand("desk")); await webp("window");
+  await open(); await sleep(1500); await webp("room"); await js(stand("corner")); await webp("corner"); await js(`Math.random=()=>.5;${stand("desk")};await wait(3300)`); await webp("window");   // with the visitors in order, fireworks come first
   await open("", "off"); await sleep(1500); await webp("room-night");
   await size(1440, 1490);   // both shelves of books
   await open(); await js(`document.querySelector("#room").remove();await wait(300)`); await webp("shelf");

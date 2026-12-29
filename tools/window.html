@@ -1,0 +1,3 @@
+<!doctype html><meta charset="utf-8"><title>The visitors at the window</title><style>body{margin:0;background:#1c1012;display:flex;flex-wrap:wrap;gap:6px}canvas{width:250px;image-rendering:pixelated}</style>
+<script type="module">import { pane, GUESTS } from "../js/window.js"; const q = new URLSearchParams(location.search), at = (q.get("t") ?? ".3,.5,.7").split(",");   // ?who=witch&t=.2,.5
+for (const g of q.get("who")?.split(",") ?? GUESTS) for (const t of at) { const p = pane(); p.draw(g, +t); document.body.append(p.c); }</script>
