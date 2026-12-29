@@ -22,9 +22,11 @@ async function camera() {
 
 async function stills() {
   const { js, size, webp, open } = await camera(), next = `document.querySelector("[data-do=next]").click();await wait(1500)`;
+  await size(1440, 900); const stand = (n) => `document.querySelector("[data-place=${n}]").click();await wait(1800)`;
+  await open(); await sleep(1500); await webp("room"); await js(stand("corner")); await webp("corner"); await js(stand("desk")); await webp("window");
+  await open("", "off"); await sleep(1500); await webp("room-night");
   await size(1440, 1490);   // both shelves of books
-  await open(); await webp("shelf");
-  await open("", "off"); await webp("shelf-night");
+  await open(); await js(`document.querySelector("#room").remove();await wait(300)`); await webp("shelf");
   await size(1440, 900);
   await open("#germinate"); await webp("desk");
   await js(next);
@@ -33,9 +35,9 @@ async function stills() {
 
 async function phoneAndCovers() {
   const { js, size, webp, open } = await camera();
-  await size(390, 844, 2); await open(); await webp("phone-shelf"); await open("#caipora"); await webp("phone-desk");
-  await size(2200, 1000); await open();
-  await js(`const {PAPERS}=await import("/js/papers.js"),{cover}=await import("/js/covers.js"),{spine}=await import("/js/bindings.js");const d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:99;background:#140a06;display:grid;grid-template-columns:repeat(7,auto);justify-content:space-evenly;align-content:space-evenly;align-items:end";PAPERS.forEach((p,i)=>{const n=cover(p,i,spine(p,i).height);n.style.cssText="width:"+n.width*2+"px;image-rendering:pixelated;box-shadow:0 8px 18px #000";d.append(n)});document.body.append(d);await wait(300)`); await webp("covers");
+  await size(390, 844, 2); await open(); await sleep(1500); await webp("phone-room"); await js(`document.querySelector("#case").scrollIntoView();await wait(500)`); await webp("phone-shelf"); await open("#caipora"); await webp("phone-desk");
+  await size(1760, 1290); await open();
+  await js(`const {PAPERS}=await import("/js/papers.js"),{cover}=await import("/js/covers.js"),{spine}=await import("/js/bindings.js");const d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:99;background:#140a06;display:grid;grid-template-columns:repeat(5,auto);justify-content:space-evenly;align-content:space-evenly;align-items:end";PAPERS.forEach((p,i)=>{const n=cover(p,i,spine(p,i).height);n.style.cssText="width:"+n.width*2+"px;image-rendering:pixelated;box-shadow:0 8px 18px #000";d.append(n)});document.body.append(d);await wait(300)`); await webp("covers");
 }
 
 // a book leaves the shelf, opens and turns a page: the animations run five times slower, and the film is sped back up
@@ -53,6 +55,7 @@ async function film() {
 }
 
 let code = 0;
-try { await Promise.all([stills(), phoneAndCovers(), film()]); } catch (e) { console.error(e); code = 1; }
+const parts = { stills, covers: phoneAndCovers, film }, want = process.argv.slice(2);   // e.g. `node tools/readme-images.mjs covers`; all of them without a name
+try { await Promise.all(Object.keys(parts).filter((n) => !want.length || want.includes(n)).map((n) => parts[n]())); } catch (e) { console.error(e); code = 1; }
 for (const c of cameras) c.send("Browser.close");
 await sleep(500); process.exit(code);

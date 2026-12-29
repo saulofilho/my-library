@@ -1,20 +1,15 @@
 // The mahogany bookcase: cornice, bays, the papers at eye level, curiosities below, and the light over it all.
 import { Pen, rnd, rock, cage, boar } from "./pen.js";
-import { spine, leather, rib, curve, ring, GOLD, DULL } from "./bindings.js";
+import { spine, ring, GOLD, DULL } from "./bindings.js";
+import { arrange, thing } from "./props.js";
+const OLD = ["#5b2318", "#24324a", "#2f4a34", "#6a4220", "#3f2440"];
 import { relight } from "./light.js";
 
-const OLD = ["#3b1d14", "#2c2418", "#1f2a22", "#40201c", "#1d2233", "#4a3218", "#2a1a1e", "#33261c", "#53351c"];
-function filler(rand, max) {   // the untitled neighbours: they keep the room full and stay out of the way
-  const p = new Pen(12 + Math.floor(rand() * 13), Math.floor(max * (.7 + rand() * .27))); leather(p, OLD[Math.floor(rand() * OLD.length)], Math.floor(rand() * 999));
-  const n = 3 + Math.floor(rand() * 3), kind = rand(); for (let i = 1; i <= n; i++) { const y = Math.round(p.h * i / (n + 1)); if (kind < .65) rib(p, y); if (kind > .3) { p.r(2, y - 3, p.w - 4, 1, DULL); p.r(2, y + 6, p.w - 4, 1, DULL); } }
-  if (kind > .5) { const y = Math.round(p.h / (n + 1)) + 9; p.r(2, y, p.w - 4, Math.max(6, Math.round(p.h / (n + 1)) - 14), kind > .75 ? "#5a1c16" : "#15100d"); }
-  curve(p); return p.c;
-}
-function lamp() {   // a banker's lamp
+export function lamp() {   // a banker's lamp
   const p = new Pen(54, 62); p.r(13, 57, 28, 5, "#8a6428"); p.r(11, 60, 32, 2, "#6b4a1c"); p.r(13, 57, 28, 1, "#d9ab55"); p.r(25, 18, 4, 40, "#a87c34"); p.r(26, 18, 1, 40, "#e6c070"); p.r(22, 48, 10, 3, "#a87c34");
   for (let y = 0; y < 14; y++) { const i = Math.round((13 - y) ** 1.35 / 6); p.r(4 + i, 6 + y, 46 - i * 2, 1, y < 3 ? "#5fae83" : y < 10 ? "#2f7d57" : "#246145"); } p.r(4, 20, 46, 1, "#d9ab55"); p.r(8, 21, 38, 2, "#fff2c0"); p.r(24, 2, 6, 4, "#a87c34"); p.r(38, 23, 1, 10, "#a87c34"); p.r(37, 33, 3, 3, "#e6c070"); return p.c;
 }
-function globe() {
+export function globe() {
   const p = new Pen(56, 78), cx = 28, cy = 32; ring(p, cx, cy, 27, "#a87c34"); ring(p, cx, cy, 26, "#6b4a1c"); p.disc(cx, cy, 23, "#7b6a45");
   const land = (x, y) => Math.sin(x * .21 + 1) + Math.cos(y * .26 + x * .09) + Math.sin((x + y) * .13) > .55;
   for (let y = -23; y <= 23; y++) { const s = Math.floor(Math.sqrt(23.4 ** 2 - y * y)); for (let x = -s; x <= s; x++) { if (land(x, y)) p.r(cx + x, cy + y, 1, 1, "#4a3a20"); if (y % 9 === 0 || Math.abs(Math.abs(x) - s * .5) < .5) p.veil(cx + x, cy + y, 1, 1, "rgba(30,18,8,.3)"); if (x > s * .35) p.veil(cx + x, cy + y, 1, 1, "rgba(0,0,0,.32)"); } }
@@ -51,8 +46,8 @@ export class Bookcase {
     // the bays: the middle one is the papers', the ones beside it run off the page
     const bays = [[x0, B]]; for (let s = x0 - col; s > 0; s -= 170 + col) bays.push([s - 170, 170]); for (let s = x0 + B + col; s < W0; s += 170 + col) bays.push([s, 170]);
     p.r(0, 0, W0, this.HH, "#120906");
-    const stand = (img, x, base) => p.x.drawImage(img, x, base - img.height), fill = (a, b, base, max) => { let x = a; while (x < b) { const f = filler(rand, max); if (x + f.width > b) { if (b - x < 12) break; continue; } stand(f, x, base); x += f.width; } };
-    this.pos = []; this.lampAt = null;
+    const stand = (img, x, base) => p.x.drawImage(img, x, base - img.height), fill = (a, b, base, max, o) => { for (const q of arrange(rand, b - a, max, o)) { stand(q.c, a + q.x, base); const lit = q.c === thing("candle") ? q : q.top === thing("candle") ? q : null; if (lit) this.flames.push({ x: a + q.x + (q.w >> 1), y: base - q.h + 7 }); } };
+    this.pos = []; this.lampAt = null; this.flames = [];
     bays.forEach(([bx, bw], n) => {
       wood(p, bx, CORN, bw, this.HH - CORN, "back", true, n + 3);
       const tops = [CORN, ...ys.map((v) => v + SH)];
@@ -88,11 +83,12 @@ export class Bookcase {
   lightMap() {
     const { W: w, HH: h, on } = this, m = this.map = new Float32Array(w * h), last = this.rowsY.at(-1), L = this.lampAt;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      let b = on ? .16 : .24;
+      let b = on ? .2 : .24;
       if (on) {
         const r = this.rowsY.findIndex((v) => y < v + 5), top = r <= 0 ? 34 : this.rowsY[r - 1] + 6;
         if (r >= 0) for (const s of this.spots) { const dx = (x - s.x) / 78, dy = (y - top) / 175; b += .5 / (1 + dx * dx * 1.6 + dy * dy * 1.2); }
         if (y < 40) b += .1;
+        for (const f of this.flames) { const dx = x - f.x, dy = y - f.y, d = dx * dx + dy * dy; if (d < 9000) b += .75 / (1 + d / 420) * (1 - d / 9000); }
         if (L && y > last + 4) { const dx = (x - L.x - L.w / 2) / 92, dy = (y - L.y - 28) / 58; b += .82 / (1 + dx * dx * 1.5 + dy * dy); }
       } else { const d = Math.abs((x - w * .3) - (y * .5)) / 80; b += .34 / (1 + d * d); }   // the moon, slanting in
       m[y * w + x] = b;

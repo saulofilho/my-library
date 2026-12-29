@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><title>All the covers</title>
+<style>body{margin:0;background:#140a06;display:grid;grid-template-columns:repeat(var(--n,7),auto);gap:14px;justify-content:center;align-items:end;padding:16px}canvas{image-rendering:pixelated;box-shadow:0 8px 18px #000}</style>
+<script type="module">import { PAPERS } from "../js/papers.js"; import { cover } from "../js/covers.js"; import { spine } from "../js/bindings.js";
+const q = new URLSearchParams(location.search), k = +(q.get("k") ?? 2), only = q.get("only")?.split(","); document.body.style.setProperty("--n", q.get("n") ?? 7);
+PAPERS.forEach((b, i) => { if (only && !only.includes(b.id)) return; const s = spine(b, i), c = cover(b, i, s.height); for (const n of q.has("spines") ? [s] : [c]) { n.style.width = n.width * k + "px"; document.body.append(n); } });</script>

@@ -1,6 +1,7 @@
 // The bindings: leather, gold, and on each spine what its paper measured.
 import D from "./data.js";
 import { Pen, rnd } from "./pen.js";
+import { band, sprite } from "./paint.js";
 
 export const GOLD = "#e2b65c", PALE = "#ffe9ad", DULL = "#94692c", FIRE = "#ff7a3c";
 
@@ -22,8 +23,12 @@ export function rib(p, y) { p.veil(0, y, p.w, 1, "rgba(255,226,180,.26)"); p.vei
 function rule(p, y) { p.r(2, y, p.w - 4, 1, GOLD); }
 export function flower(p, y) { const m = p.w >> 1; for (const [x, dy] of [[0, -2], [0, 2], [-2, 0], [2, 0], [0, 0]]) p.r(m + x, y + dy, 1, 1, PALE); for (const s of [-1, 1]) { p.r(s < 0 ? m - 7 : m + 5, y, 3, 1, GOLD); p.r(m + s, y - 1, 1, 1, GOLD); p.r(m + s, y + 1, 1, 1, GOLD); } }
 function bind(p, c, seed, draw) {
-  leather(p, c, seed); flower(p, 8); rule(p, 15); rule(p, p.h - 16); flower(p, p.h - 9);
-  draw(20, p.h - 20); rib(p, 10 + 1); rib(p, p.h - 15); p.r(1, 1, p.w - 2, 1, DULL); curve(p);
+  leather(p, c, seed); p.veil(0, 17, p.w, p.h - 34, "rgba(6,2,4,.16)"); draw(20, p.h - 20);
+  const C = { "#": GOLD, o: PALE, "-": DULL }, [tile, art, map] = HEAD[p.id] ?? ["weave"];
+  for (const y of [0, p.h - 16]) { p.veil(0, y, p.w, 16, "rgba(6,2,4,.42)"); rule(p, y + (y ? 1 : 14)); rule(p, y + (y ? 14 : 1)); }
+  for (const y of [4, p.h - 12]) band(p, 2, y, p.w - 4, tile, C, y > 9 ? 2 : 0);
+  if (art) for (const y of [2, p.h - 14]) { const w = art[0].length, x = (p.w - w) >> 1; p.r(x - 2, y - 1, w + 4, 14, "#0b0706"); p.r(x - 3, y - 1, 1, 14, GOLD); p.r(x + w + 2, y - 1, 1, 14, GOLD); sprite(p, art, map, x, y + ((12 - art.length) >> 1)); }
+  rib(p, 16); rib(p, p.h - 21); curve(p); p.veil(0, 0, 1, p.h, "rgba(0,0,0,.55)"); p.veil(p.w - 1, 0, 1, p.h, "rgba(0,0,0,.55)");
 }
 const curveOf = (n, h) => { const f = D.filter, lo = Math.min(...f), hi = Math.max(...f); return Array.from({ length: n }, (_, i) => Math.round((f[Math.round(i / (n - 1) * (f.length - 1))] - lo) / (hi - lo) * h)); };
 export function mouth(p, x, y, w, h, c) { let v0; curveOf(w, h).forEach((v, i) => { const a = Math.min(v0 ?? v, v); p.r(x + i, y + a, 1, Math.abs(v - (v0 ?? v)) + 1, c); v0 = v; }); }
@@ -32,7 +37,7 @@ export function ring(p, cx, cy, r, c) { for (let a = 0; a < 6.3; a += .5 / r) p.
 // the measured ridges, the far ones first, each hiding what lies behind it; at(t 0..1 along, up 0..1, layer) gives the pixel
 export function ridges(p, count, every, at, n, ground, flat = true) {
   const lift = (r, i) => { const f = i * (r.length - 1), k = Math.floor(f), v = r[k] + ((r[k + 1] ?? r[k]) - r[k]) * (f - k); return Math.max(0, r[0] - v) / 70; };
-  for (let z = Math.min(count, Math.ceil(D.ridges.length / every)) - 1; z >= 0; z--) { const r = D.ridges[z * every]; let last; for (let i = 0; i < n; i++) { const t = i / (n - 1), [x, y] = at(t, lift(r, t), z), [bx, by] = at(t, 0, z), v = flat ? x : y; flat ? p.r(x, y, bx - x + 2, 1, ground) : p.r(x, y, 1, by - y + 2, ground); const from = Math.min(last ?? v, v), len = Math.abs((last ?? v) - v) + 1; flat ? p.r(from, y, len, 1, z ? GOLD : PALE) : p.r(x, from, 1, len, z ? GOLD : PALE); last = v; } }
+  for (let z = Math.min(count, Math.ceil(D.ridges.length / every)) - 1; z >= 0; z--) { const r = D.ridges[z * every], soil = typeof ground === "function" ? ground(z) : ground; let last; for (let i = 0; i < n; i++) { const t = i / (n - 1), [x, y] = at(t, lift(r, t), z), [bx, by] = at(t, 0, z), v = flat ? x : y; flat ? p.r(x, y, bx - x + 2, 1, soil) : p.r(x, y, 1, by - y + 2, soil); const from = Math.min(last ?? v, v), len = Math.abs((last ?? v) - v) + 1; flat ? p.r(from, y, len, 1, z ? GOLD : PALE) : p.r(x, from, 1, len, z ? GOLD : PALE); last = v; } }
 }
 
 // a wall per client, a hole where a request got out, and the request on its way through
@@ -52,6 +57,26 @@ export function door(p, x, y, w, h, v) {
 export function ledger(p, m, y, step, half, h) {
   D.caught.forEach((pair, i) => pair.forEach((v, side) => { const w = Math.round(v / 100 * half), t = Math.round(y + i * step), at = side ? m + 1 : m - 1; if (!v) p.r(side ? at : at - 1, t, 2, h, FIRE); else p.r(side ? at : at - w, t, w, h, side ? GOLD : PALE); }));
 }
+
+// the head of each spine: the border of its cover, and the cover's picture as a stamp
+const K = { y: "#ffd633", o: "#e8a916", b: "#0b0706", g: "#3c9147", l: "#8fd05a", w: "#fff8e0", s: "#a9b3bd", d: "#55606c", r: "#e23a28", f: FIRE, u: "#2a86d8", n: "#8a4c22", t: "#c87f3c", p: "#d8b884", v: "#8c8cb4", m: "#573744", c: "#3f8f78" };
+const HEAD = {
+  "acid-engineer": ["steps", ["...yyyyy...", ".yywyyyyyo.", ".ywyyyyyyo.", "yyybyyybyyo", "yyybyyybyyo", "yyyyyyyyyyo", "ybbbbyyyyyo", ".yyyybbyyo.", ".oyyyyybbo.", "..ooooooo.."], K],
+  germinate: ["vine", [".....l.....", "....lgl..ll", "ll...g.llg.", "lgll.glgg..", ".ggglgg....", "...ggg.....", ".....g.....", ".....g.....", "nntnngnntnn", "tnnntnntnnt"], K],
+  lagerstatte: ["bone", ["...wwwww...", "..wpwpwpw..", ".wpppppppw.", ".wpwwwwpppw", ".pwpnnpwppw", ".wpnwpnwppp", ".ppwnnpwpp.", "..wpwwwpp..", "...pwppn...", ".....nn...."], K],
+  "exposure-canary": ["chain", ["...yyyy....", "..yyyyyy...", ".fybyyyy...", "ffyyyyyyy..", "..yyyoooyy.", "..yyyyoooyo", "...yyyyyyoo", "....yyyy..o", ".....n.n...", ".....n.n..."], K],
+  "pentest-harness": ["teeth", ["s.ss.ss.ss.", "sssssssssd.", ".sdssssdd..", ".ssyssydd..", ".ssyssydd..", ".ssssssdd..", ".sssbbsdd..", ".ssbbbbdd..", ".ssbbbbdd..", "sssbbbbddd."], K],
+  caipora: ["leaf", ["....f.f....", "..ffofof...", ".fofyfyfof.", "..nnnnnnn..", "nnnnnnnnnnn", "yntnnnnnnnn", "nntnnnnnnn.", "w.nnnnnnnn.", "..nn...nn..", "..bb...bb.."], K],
+  "cold-case": ["deco", ["....sss....", "...sssss...", "...sssss...", "...rrrrr...", ".sssssssss.", "...pppp....", "...pbppf...", "..ddppdd...", ".dddwwddd..", ".ddddwddd.."], K],
+  "synth-firmware": ["trace", [".r.g.r.g.r.", ".r.g.r.g.r.", "ddddddddddd", "dbbbbbbbbbd", "dblblbbblbd", "bblblblblbd", "dbbbbbbbbbd", "ddddddddddd", ".g.r.g.r.g.", ".g.r.g.r.g."], K],
+  "prompt-ptbr": ["quill", ["...rrrr....", "..rwwrrr...", ".dwbwrrr...", ".dwwwrrrr..", "..d.rryyu..", "....rryuuu.", "....rrruuu.", ".....rrruu.", "nnnnnnnnnnn", "......f.uu."], K],
+  "spectral-relief": ["wave", ["....yyyy...", "...yyyyyy..", "...yywwyy..", "...oowwoo..", "....vwwv...", "...vvwvvv..", ".vvvwwvvvv.", "vvdvwvvdvvv", "vddddvddddv", "ddddddddddd"], K],
+  scopehound: ["paw", ["...ttt.....", "..ttttnn...", ".tbtttnnn..", "bttttttnn..", ".ttttttnn..", "...rrrrnn..", "...tyttt...", "...tttttt..", "...ttttttt.", "...tt.ttt.t"], K],
+  "hound-exe": ["teeth", ["m.........m", "mm.......mm", "mmmmmmmmmmm", "mmmmmmmmmmm", "mffmmmmmffm", "mmyfmmmfymm", ".mmmbbbmmm.", ".mmmmbmmmm.", "..wrwrwrw..", "...mmmmm..."], K],
+  "paper-kit": ["weave", [".........ww", ".......wws.", "......wss..", ".....ws....", ".wwwwswwww.", "wpppwnpppww", "wwwwwnwwwww", "wpppwnppppw", "wwwwwnwwwww", "rrrrrrrrrrr"], K],
+  "mcp-method": ["orbit", ["...vvvvv...", "..vw...vv..", "..v.....v..", "..v.....v..", ".yyyyyyyyy.", ".ywyyyyyyo.", ".yyybbyyyo.", ".yyybbyyyo.", ".yyyybyyyo.", ".ooooooooo."], K],
+  "hardened-mcp": ["twigs", ["....www....", "..w..w..w..", ".wws.w.sww.", "...wsws....", "w...www...w", "wwwwwuwwwww", "w...www...w", "....sws....", ".wws.w.sww.", "..w..w..w..", "....www...."], K],
+};
 
 const SKIN = {
   "acid-engineer": ["#7d5514", (p, a, b) => {
@@ -108,8 +133,13 @@ const SKIN = {
     G.forEach((row, r) => row.forEach((v, c) => { const x = 16 + c * 4, y = t + r * 5; if (v) p.r(x, y, 3, 3, GOLD); else p.r(x + 1, y + 1, 1, 1, DULL); }));
     p.down("MCP METHOD", 4, a + Math.round((b - a - 82) / 2), PALE);
   }],
+  "hardened-mcp": ["#2b3a4a", (p, a, b) => {   // two time-ordered ids: gold is the 18 shared high bits, dull the 43 that differ
+    const x = 17, w = 13, shared = Math.max(2, Math.round(w * 18 / 61)), t = a + Math.round((b - a - 15) / 2);
+    for (const dy of [0, 8]) { const y = t + dy; p.r(x, y, shared, 5, GOLD); p.r(x + shared, y, w - shared, 5, DULL); p.r(x, y, shared, 1, PALE); }
+    p.down("HARDENED MCP", 4, a + Math.round((b - a - 98) / 2), PALE);
+  }],
 };
 // a paper without its own tooling yet still gets a proper binding
 const PLAIN = ["#3a2418", (p, a, b) => { const m = p.w >> 1; p.down(p.name.slice(0, Math.floor((b - a - 12) / 8)), m - 5, a + 8, GOLD); }];
 export const skin = (id) => (SKIN[id] ?? PLAIN)[0];
-export function spine(b, i) { const p = new Pen(W(b.pages), H(b.words)); p.name = b.name; bind(p, skin(b.id), i + 3, (a, z) => (SKIN[b.id] ?? PLAIN)[1](p, a, z)); return p.c; }
+export function spine(b, i) { const p = new Pen(W(b.pages), H(b.words)); p.name = b.name; p.id = b.id; bind(p, skin(b.id), i + 3, (a, z) => (SKIN[b.id] ?? PLAIN)[1](p, a, z)); return p.c; }

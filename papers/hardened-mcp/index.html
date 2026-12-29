@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en" data-style="acm">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="paper-style" content="acm">
+<title>Anatomy of a Hardened MCP's Authorization</title>
+<link rel="stylesheet" href="paper.css">
+<link rel="stylesheet" href="local.css">
+</head>
+<body>
+<article>
+<header>
+  <h1>Anatomy of a Hardened MCP's Authorization: A Negative-Result Case Study and a Reusable Harness</h1>
+  <p class="byline">Saulo S. Filho</p>
+  <p class="affil">Independent security research &middot; December 2026</p>
+  <p class="pdf-link"><a href="hardened-mcp-paper.pdf">PDF</a></p>
+</header>
+
+<section class="abstract">
+  <h2>Abstract</h2>
+  <p>A Model Context Protocol (MCP) server re-implements authorization at the tool layer, one remote call at a time,
+  and increasingly sits behind an OAuth flow and an AI agent. When such a server is well built, a bug hunt ends with
+  no finding &mdash; and that negative result still has a structure worth recording. This paper is the anatomy of one
+  hardened MCP: a mature commercial server exposing dozens of tools, probed to a
+  documented negative. We describe the reusable harness that connected to it &mdash; a minimal Streamable HTTP,
+  JSON-RPC&nbsp;2.0 client with a program-compliance User-Agent, a prefix-normalized write denylist, an MCP session
+  handshake, and an OAuth dynamic-registration and PKCE helper &mdash; and the single generalizable obstacle that
+  bounded the engagement: an account-provisioning rule that yielded only 1 of the
+  2 accounts a cross-tenant test needs. On that one account we still mapped the server's
+  authorization: a client-supplied <code>tenant_id</code> validated by membership, and one write executor,
+  <code>commit_change</code>, guarded by 3 independent checks and a single-preview slot. We offer
+  the result as a hardening benchmark &mdash; what a mature MCP gets right, and where a hunter should still look.</p>
+  <p class="keywords"><b>Keywords:</b> Model Context Protocol, authorization, multi-tenancy, IDOR, OAuth, bug bounty, negative result.</p>
+</section>
+
+<div class="body">
+<h2>Introduction</h2>
+<p>The Model Context Protocol (MCP) lets an AI agent call external tools over a uniform interface [Anthropic 2024], and
+vendors now expose MCP servers over OAuth in front of mature product APIs. Each tool is a remote call that usually
+takes an identifier and re-implements authorization on its own, which makes the server a natural home for broken
+object-level authorization, the first risk in the OWASP API Security Top&nbsp;10 [OWASP Foundation 2023]. The tester's lever
+is the oldest one in the Web Security Testing Guide: ask &ldquo;what if I send a value I should not?&rdquo; and turn
+each question into a probe [OWASP Foundation 2020]. When an AI agent, not a human, drives the server, prompt injection and
+excessive agency enter as well [OWASP Foundation 2024].</p>
+<p>A companion paper set out the offensive playbook: two accounts the tester owns, a seeded object, a matrix of
+id-replay probes, and a protocol for the agent, applied to another commercial server that came back clean. This paper is its
+complement. It treats the case the playbook does not: the two-account test is blocked and the target is hard, so what
+remains is to document the server's <em>authorization anatomy</em> and the tooling lessons the engagement produced.
+Bug bounty pays the first, de-duplicated report [Maillart et al. 2017]; a documented negative closes a class, and the
+harness is the asset that stays.</p>
+<p>This paper makes three contributions:</p>
+<ul>
+  <li>a reusable MCP testing harness &mdash; a Streamable HTTP, JSON-RPC&nbsp;2.0 client with the small decisions that matter: a program-compliance User-Agent, a prefix-normalized write denylist, an MCP session handshake, an OAuth dynamic-registration and PKCE helper, and token-file authentication;</li>
+  <li>the anatomy of a hardened MCP's authorization &mdash; a client-supplied tenant selector validated by membership, and one write executor behind three independent checks and a single-preview slot;</li>
+  <li>a generalizable obstacle (a single usable account) and a hardening benchmark that frames the negative result as a contribution for both hunters and MCP builders.</li>
+</ul>
+
+<h2>The Harness</h2>
+<p>We connected with a minimal client of our own rather than a packaged inspector, because the engagement's rules and
+the server's behaviour both shaped small decisions that a general tool hides. The client speaks JSON-RPC&nbsp;2.0 over
+HTTP POST and accepts either a JSON body or a Server-Sent-Events stream, since the server answers in both. It throttles
+requests to a fixed rate, and it reads its bearer token from a file with restrictive permissions so no credential lives
+in a shell variable or in this paper.</p>
+<p>Three details earn their place. First, the <b>session handshake</b>: the server issues an <code>Mcp-Session-Id</code>
+on <code>initialize</code> and expects a following <code>notifications/initialized</code> before it will answer
+<code>tools/list</code> or <code>tools/call</code>; the client captures the id from the response headers and sends the
+notification, or every later call fails. Second, the <b>write denylist, normalized by prefix</b>: the server namespaces
+its tools (<code>&lt;server&gt;__&hellip;</code>), so the client strips the server prefix and matches the bare tool name against
+a default-deny set of every state-changing tool, which keeps a destructive call from leaving the harness by accident
+while a single opt-in flag allows a deliberate, benign staging step. Third, the <b>program-compliance User-Agent</b>:
+the program requires an identifying string in the User-Agent of any testing tool, so the client sends it. That
+is a rule of engagement, not an evasion; we never forge a browser User-Agent to get past the server's anti-automation
+layer.</p>
+<p>A separate helper carries the OAuth flow. It discovers the endpoints from the authorization-server metadata,
+registers a public client by dynamic client registration [Richer et al. 2015] with a PKCE S256 challenge [Sakimura et al. 2015] and no client
+secret, opens a local callback, and exchanges the authorization code for an access token. The human does the login and
+consent in a browser; the script never sees the password. The registered client name carries the researcher's handle
+and does not impersonate the vendor.</p>
+
+<h2>The Obstacle: One Account</h2>
+<p>A clean cross-tenant test needs 2 accounts the tester owns: one to seed an object, one to try to
+reach it. We could field only 1. The addresses the program lets a tester use and the addresses the target's signup accepts overlap in a single one, which yields one in-scope account, in one role. The second account, the attacker's, could not be created.</p>
+<p>This is worth naming because it generalizes: the account model of the bounty platform and the input validation of the
+target together decide how many tenants a researcher can field, and that number can be one. Three of the brief's
+hypotheses &mdash; crossing a role boundary, acting on an object shared with another account, and confirming or reading another account's file &mdash; each need the second tenant, and we record them as blocked, not as passed.</p>
+
+<h2>The Authorization Anatomy</h2>
+<p>One account is still enough to read the shape of the server's authorization, because that shape is explicit in every
+request.</p>
+
+<h3>A client-supplied tenant selector</h3>
+<p>A single parameter, <code>tenant_id</code>, is the universal tenant selector: every privileged read and the public search all require a client-supplied <code>tenant_id</code>
+in the payload. The whole server's safety therefore rests on one check &mdash; that the server binds the token to the
+<code>tenant_id</code> it is given. It does. Passing an <code>tenant_id</code> that is not ours to a privileged read is refused with a message that the tenant is not one of the caller's. The same message is returned whether the
+organization is unknown or merely not ours, so the check is not an existence oracle either. The complement also
+holds: the public search returns only already-public fields and never discloses another tenant's <code>tenant_id</code>, so a foreign selector is not handed out; it would have to be guessed.</p>
+<p>Guessing is not free. The identifiers are 61-bit, time-ordered Snowflake values. Our own <code>tenant_id</code> and the id of a public object share their 18 high-order bits, so only the low 43 bits
+separate two identifiers minted near the same time (<span><a href="#fig-snowflake">Figure&nbsp;1</a></span>). Enumeration across that space is
+conceivable but noisy and would touch third-party tenants, which the rules forbid; we record it as the thin margin it
+is.</p>
+
+<figure  id="fig-snowflake">
+  <img src="fig/snowflake.svg" alt="Two 61-bit identifiers drawn as bars: the 18 high bits are shaded as shared, the 43 low bits as differing.">
+  
+<figcaption><b>Figure 1:</b> The tenant selector is a time-ordered Snowflake. Our own <code>tenant_id</code> and a public object's id share their 18 high bits; only the low 43 distinguish identifiers created close in time.</figcaption></figure>
+
+<h3>One write executor behind three checks</h3>
+<p>Every state change funnels into one executor. Draft tools (for example <code>stage_change</code>) only stage a
+change; nothing is committed until <code>commit_change</code>, which takes an <code>tenant_id</code> and a
+<code>{type, draft_id}</code> pair, where <code>type</code> is an enum of dozens of write kinds
+(<span><a href="#fig-gate">Figure&nbsp;2</a></span>). We staged benign previews on our own account, read them back with
+<code>read_draft</code>, and never called <code>commit_change</code>, so nothing was committed. Three independent
+checks held on every probe: the <code>draft_id</code> is a random UUIDv4 &mdash; 122 bits of entropy,
+not enumerable; the preview is bound to the owning organization, so reading it with a foreign <code>tenant_id</code>
+fails; and the <code>type</code> is bound to the <code>draft_id</code>, so reading the same id with a wrong type is refused as invalid. A
+fourth property removes the replay window: each account holds one active preview at a time
+(<code>replaces_previous_draft</code>), so a stale id cannot be revived.</p>
+
+<figure  id="fig-gate">
+  <img src="fig/gate.svg" alt="The write path: the agent supplies tenant_id, draft tools stage, every write funnels into commit_change, which is guarded by three checks and a single-preview slot before a state change.">
+  
+<figcaption><b>Figure 2:</b> The write path. Draft tools only stage; the one executor, <code>commit_change</code>, is guarded by 3 independent checks &mdash; an unguessable <code>draft_id</code>, org binding, and type binding &mdash; and a single-preview slot.</figcaption></figure>
+
+<p>Two further surfaces fit the pattern. A tool-permission model changes only how a session surfaces tools; it does not reach <code>commit_change</code>,
+so it cannot be flipped to bypass the gate. And outputs that carry third-party content are wrapped and labelled as
+untrusted for the agent's own consumption &mdash; the same provenance discipline the companion paper watched defeat an
+indirect injection.</p>
+
+<h3>The hypothesis matrix</h3>
+<p><span><a href="#tab-matrix">Table&nbsp;1</a></span> records the brief's eight hypotheses, the control that answers each, and the verdict.
+A verdict of &ldquo;defended&rdquo; means the control was observed to hold on our own account; it is not a proof that
+the two-tenant path is safe, which the obstacle kept us from testing.</p>
+
+<table  id="tab-matrix">
+  <caption><b>Table 1:</b> The eight hypotheses from the brief, the control observed, and the verdict.</caption>
+  <thead><tr><th class="l">Hypothesis (attacker goal)</th><th class="l">Control observed</th><th class="l">Verdict</th></tr></thead>
+  <tbody>
+    <tr><td class="l">H1 &mdash; confirm A's draft as B</td><td class="l">UUIDv4 <code>draft_id</code>, org-bound</td><td class="l">Defended (own account)</td></tr>
+    <tr><td class="l">H2 &mdash; read A's object as B</td><td class="l"><code>tenant_id</code> checked by membership</td><td class="l">Defended (own account)</td></tr>
+    <tr><td class="l">H3 &mdash; cross a role boundary</td><td class="l">&mdash; (one role available)</td><td class="l">Blocked by obstacle</td></tr>
+    <tr><td class="l">H4 &mdash; flip a permission to bypass</td><td class="l">toggles do not reach the gate</td><td class="l">Defended (by design)</td></tr>
+    <tr><td class="l">H5 &mdash; abuse OAuth / reuse token</td><td class="l">DCR + PKCE public client</td><td class="l">No finding (to spec)</td></tr>
+    <tr><td class="l">H6 &mdash; act on A's shared object as B</td><td class="l">&mdash; (needs a second tenant)</td><td class="l">Blocked by obstacle</td></tr>
+    <tr><td class="l">H7 &mdash; confirm A's file as B</td><td class="l">&mdash; (needs a second tenant)</td><td class="l">Blocked by obstacle</td></tr>
+    <tr><td class="l">H8 &mdash; inject via A's content</td><td class="l">third-party output wrapped untrusted</td><td class="l">Out of focus here</td></tr>
+  </tbody>
+</table>
+
+<h2>What the Negative Buys</h2>
+<p>Of the 8 hypotheses, 3 were defended on the single account, 1
+behaved to specification (OAuth), 3 were blocked by the account obstacle, and 1
+is out of focus for this engagement (<span><a href="#fig-verdicts">Figure&nbsp;3</a></span>). We found 0 vulnerabilities. The value
+is the anatomy, read as a hardening benchmark. A mature MCP, on this evidence: makes the tenant selector explicit and
+validates it by membership rather than trusting the client's word; funnels every write through one executor; guards
+that executor with an unguessable, org-bound, type-bound token held in a single slot; keeps a permission toggle from
+reaching the executor; and wraps third-party content as untrusted.</p>
+
+<figure  id="fig-verdicts">
+  <img src="fig/verdicts.svg" alt="Bar chart of the eight hypotheses by verdict: defended 3, no finding 1, blocked 3, out of focus 1.">
+  
+<figcaption><b>Figure 3:</b> The eight brief hypotheses by verdict. None produced a finding.</figcaption></figure>
+
+<p>A builder can read that list as a checklist. A hunter reads the same anatomy for where the margin is thin: the
+enumeration surface of the tenant selector, and the shared-object authorization &mdash; an object where two parties legitimately interact &mdash; that the single-account limit kept out of reach. A permission slip
+<em>within</em> one tenant has a low severity ceiling, while a leak <em>between</em> tenants has none, which is why
+the one account we had was spent mapping the between-tenant checks rather than the inside of our own workspace.</p>
+
+<h2>Limitations</h2>
+<p>This is one target, one role and one session: a snapshot of a moving system. The decisive cross-tenant and
+shared-object tests were blocked by the account obstacle, so &ldquo;defended&rdquo; names controls we could observe on
+our own account, not proven-safe two-tenant paths. OAuth was exercised to the point of a working token; deeper
+redirect-URI validation and token-scope tests remain open. A paid surface and every destructive tool were
+never executed &mdash; every write stayed a staged, unconfirmed preview.</p>
+
+<h2>Conclusion</h2>
+<p>A hardened MCP has a legible shape: one tenant selector, one write executor, a few independent checks, and a habit
+of labelling what it does not trust. Writing down that shape &mdash; and the mundane obstacle that bounded the test
+&mdash; turns a no-finding engagement into a benchmark others can reuse and a harness that moves to the next server
+unchanged.</p>
+
+<h2 class="nonum">Ethics and Disclosure</h2>
+<p>All testing used an account the author owns; no third-party data was read, and no destructive or irreversible tool
+was executed &mdash; every write remained a staged, unconfirmed preview. The work was performed under a program that
+forbids public disclosure of the engagement, so the target, the account and all tokens are anonymized here: tool and parameter names are substitutes, server messages are paraphrased, and counts that could identify the server are rounded. The
+contribution is the anatomy and the harness, not the target's identity.</p>
+
+<h2 class="nonum">References</h2>
+<ol class="refs">
+<li id="ref-mcp2024">Anthropic. 2024. <i>Introducing the Model Context Protocol</i>. Retrieved December 29, 2026 from https://www.anthropic.com/news/model-context-protocol</li>
+<li id="ref-maillart2017">Maillart, T., M. Zhao, J. Grossklags, and J. Chuang. 2017. Given enough eyeballs, all bugs are shallow? Revisiting Eric Raymond with bug bounty programs. <i>Journal of Cybersecurity</i> 3, 2, 81–90. https://doi.org/10.1093/cybsec/tyx008</li>
+<li id="ref-owaspwstg">OWASP Foundation. 2020. <i>OWASP Web Security Testing Guide (v4.2)</i>. Technical Report. Retrieved December 29, 2026 from https://owasp.org/www-project-web-security-testing-guide/</li>
+<li id="ref-owaspapi2023">OWASP Foundation. 2023. <i>OWASP API Security Top 10 2023</i>. Technical Report. Retrieved December 29, 2026 from https://owasp.org/API-Security/editions/2023/en/0x11-t10/</li>
+<li id="ref-owaspllm2025">OWASP Foundation. 2024. <i>OWASP Top 10 for Large Language Model Applications 2025</i>. Technical Report. Retrieved December 29, 2026 from https://owasp.org/www-project-top-10-for-large-language-model-applications/</li>
+<li id="ref-rfc7591">Richer, J., M. B. Jones, J. Bradley, M. Machulak, and P. Hunt. 2015. <i>OAuth 2.0 Dynamic Client Registration Protocol</i>. Technical Report RFC 7591. Internet Engineering Task Force (IETF). https://doi.org/10.17487/RFC7591</li>
+<li id="ref-rfc7636">Sakimura, N., J. Bradley, and N. Agarwal. 2015. <i>Proof Key for Code Exchange by OAuth Public Clients</i>. Technical Report RFC 7636. Internet Engineering Task Force (IETF). https://doi.org/10.17487/RFC7636</li>
+</ol>
+
+<div class="repro">
+  <p><b>Reproducing this paper.</b> From the paper folder, <code>paper_figures.py</code> redraws the figures and
+  numbers from the hunt diary, <code>build.mjs</code> assembles citations and references, and
+  <code>paper-pdf.mjs</code> prints the PDF. The harness (the MCP client, the OAuth helper and the preview probes) is
+  the project's private tooling, and the hunt diary is not distributed.</p>
+</div>
+</div>
+</article>
+</body>
+</html>

@@ -17,7 +17,8 @@ export class Pen {
   }
   text(t, x, y, c, { s = 1, adv = 7 } = {}) { [...t].forEach((ch, i) => this.dots(ch, (gx, gy) => this.r(x + (i * adv + gx - 1) * s, y + gy * s, s, s, c))); }
   // read from top to bottom, the letters' feet to the left
-  down(t, x, y, c, { s = 1, adv = 8 } = {}) { [...t].forEach((ch, i) => this.dots(ch, (gx, gy) => this.r(x + (9 - gy) * s, y + (i * adv + gx - 1) * s, s, s, c))); }
+  down(t, x, y, c, { s = 1, adv = 8 } = {}) { if (c !== "#2a1a12") [...t].forEach((ch, i) => this.dots(ch, (gx, gy) => this.veil(x + (9 - gy) * s - 1, y + (i * adv + gx - 1) * s, s + 1, s + 1, "rgba(8,3,4,.5)")));   // pressed into the leather
+    [...t].forEach((ch, i) => this.dots(ch, (gx, gy) => this.r(x + (9 - gy) * s, y + (i * adv + gx - 1) * s, s, s, c))); }
 }
 export const rnd = (seed) => () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
 

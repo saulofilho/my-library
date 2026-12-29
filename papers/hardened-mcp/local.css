@@ -1,0 +1,5 @@
+/* This paper's own accents; the norm's layout stays in paper.css (copied by the build, do not edit). */
+:root { --accent: #2b4257; }
+figure img { width: 100%; height: auto; }
+#fig-snowflake img, #fig-verdicts img { width: 78%; display: block; margin: 0 auto; }
+#fig-gate img { width: 72%; display: block; margin: 0 auto; }

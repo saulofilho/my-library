@@ -1,18 +1,30 @@
 # ESTANTE
 
-**Fourteen technical papers, bound in leather, on a dark library shelf.** The gold on each spine is not decoration: it is what the paper measured.
+**Fifteen technical papers, bound in leather, on a dark library shelf.** The gold on each spine is not decoration: it is what the paper measured.
 
 **[Visit the library](https://saulofilho.github.io/my-library/)** · in English and Portuguese, on a computer or a phone
 
-[![The shelf: fourteen leather books between mahogany columns, under a sign that reads ESTANTE](img/readme/shelf.webp)](https://saulofilho.github.io/my-library/)
+[![The library: two bookcases meeting in a corner, a stained-glass window with the moon behind it, a desk with a green lamp and a ladder](img/readme/room.webp)](https://saulofilho.github.io/my-library/)
 
 *Estante* is Portuguese for bookcase. A list of PDFs says little about what is inside them, so here each paper is a book you can recognise from across the room, take down and read.
+
+## Walk around
+
+The page opens in a small library in 3D, drawn as pixel art. The fifteen papers stand at eye level, on both sides of the corner. Five buttons move you around the room: the whole room, the corner, the left case, the right case and the window. Point at a book to read its title.
+
+| The corner | The window |
+| --- | --- |
+| ![The corner where the two bookcases meet, the papers at eye level](img/readme/corner.webp) | ![The desk with an open book and a lamp, under the window](img/readme/window.webp) |
+
+Below it, the same books stand on a shelf seen from the front, where the spines can be read.
+
+![The shelf: fifteen leather books between mahogany columns, under a sign that reads ESTANTE](img/readme/shelf.webp)
 
 ## Take a book
 
 ![A book leaves the shelf, lands on the desk, opens its cover and turns a page](img/readme/open.gif)
 
-Click a spine and the book flies to the desk and opens. Inside the cover, on marbled paper, a bookplate says what the paper is about and what its gold means, with links to the web version, the PDF and the project. After it come the real pages of the paper, all 78 of them across the fourteen books.
+Click a spine and the book flies to the desk and opens. Inside the cover, on marbled paper, a bookplate says what the paper is about and what its gold means, with links to the web version, the PDF and the project. After it come the real pages of the paper, all 82 of them across the fifteen books.
 
 | The bookplate | The magnifying glass |
 | --- | --- |
@@ -29,7 +41,9 @@ With a finger or a mouse, drag the page to turn it. Every book has its own addre
 
 ## What the gold says
 
-![The fourteen covers, each with its own drawing in gold](img/readme/covers.webp)
+![The fifteen covers, each a painted scene in a gold border with metal corners](img/readme/covers.webp)
+
+Each cover is a scene with the paper's data inside it: the bars of the canary's cage are the 24 orders, the windows of the castle are the 13 spellings, the soil under the seedling is the 252-byte program. The same picture is stamped small on the head and foot of the spine.
 
 | Book | Paper | On the leather |
 | --- | --- | --- |
@@ -47,32 +61,37 @@ With a finger or a mouse, drag the page to turn it. Every book has its own addre
 | [**HOUND.EXE**](https://saulofilho.github.io/my-library/#hound-exe) | No Way Through, Said the Model | 25 doors, one for each place that must stay out of reach. The four orange ones opened by movement alone, the three pale ones with the help of one enemy hit |
 | [**PAPER-KIT**](https://saulofilho.github.io/my-library/#paper-kit) | Stating a Number Twice, and What a Source Check Misses | An open ledger with a row for each of 14 kinds of error: the share caught before the repair on the left, after it on the right. Orange means none |
 | [**MCP METHOD**](https://saulofilho.github.io/my-library/#mcp-method) | Testing MCP Servers for Broken Access Control and Prompt Injection | A matrix of the read tools against three id forms. Each gold cell is a cross-tenant probe that came back “not found”: ten in all, and not one leak |
+| [**HARDENED MCP**](https://saulofilho.github.io/my-library/#hardened-mcp) | Anatomy of a Hardened MCP's Authorization | Two time-ordered ids drawn as bars: the gold is the 18 high bits the author's own id and a public one share, the dull the 43 that differ. Near-in-time ids sit this close |
 
 The size of a book means something too. The more pages in the paper, the thicker the spine; the more words, the taller the book.
 
 ## Turn off the lamp
 
-![The same shelf at night, in blue moonlight, with the gold still showing](img/readme/shelf-night.webp)
+![The library at night, lit only by the moon through the window](img/readme/room-night.webp)
 
-Click the lamp and moonlight comes in. The desk goes dark as well, and the next visit remembers how you left it.
+Turn off the lamp and only the moon is left, coming through the window and falling across the rug. The desk goes dark as well, and the next visit remembers how you left it.
 
-On a phone the books move to three shelves, and the desk shows one page at a time.
+On a phone you start in the corner, the shelf below has three rows, and the desk shows one page at a time.
 
 <p align="center">
+<img src="img/readme/phone-room.webp" width="260" alt="The corner of the library on a phone"> &nbsp;
 <img src="img/readme/phone-shelf.webp" width="260" alt="The shelf on a phone, the books on three shelves"> &nbsp;
 <img src="img/readme/phone-desk.webp" width="260" alt="A bookplate on a phone">
 </p>
 
 ## How it is made
 
-Plain HTML, CSS and JavaScript, with no framework and nothing to build before it runs. The wood, the leather and the gold are pixel art drawn in code on `<canvas>`, and the light falls in dithered steps. The flight and the turning pages are CSS 3D transforms. If your system asks for less motion, the books open without flying.
+Plain HTML, CSS and JavaScript, with no framework and nothing to build before it runs. The wood, the leather and the gold are pixel art drawn in code on `<canvas>`, and the light falls in dithered steps. The library is a small WebGL scene that uses those same drawings as its textures; it is rendered small and dithered down to few colours. Without WebGL 2 the page starts at the shelf. The flight and the turning pages are CSS 3D transforms. If your system asks for less motion, the books open without flying.
 
 | File | What it does |
 | --- | --- |
 | `js/papers.js` | the papers: titles, page counts, and what to say about each |
 | `js/data.js` | the measurements the gold is drawn from |
 | `js/bindings.js`, `js/covers.js` | the spines; the covers, the marbled paper and the desk |
+| `js/scenes.js`, `js/paint.js` | the picture on each cover; the brushes, lettering, borders and metal corners |
+| `js/room.js` | the library in 3D: the furniture, the light, the places to stand |
 | `js/bookcase.js`, `js/light.js` | the bookcase; the lamp and the moon |
+| `js/props.js` | the untitled volumes, piles and small things on the shelves |
 | `js/reader.js` | the book on the desk |
 | `tools/` | the scripts below |
 
@@ -90,7 +109,7 @@ Then open <http://localhost:9543>.
 2. Draw its pages: `tools/pages.sh <id>`. It needs macOS and Chrome, and reads the PDF from the paper's own repository, beside this one.
 3. Write the cards and check the files: `node tools/build.mjs`.
 4. With the server running, retake the link preview, `tools/share.sh`, and the pictures on this page, `node tools/readme-images.mjs`.
-5. If you like, give it its own leather and gold: `SKIN` in `js/bindings.js`, `EMBLEM` and `MARBLE` in `js/covers.js`. Without them it gets a plain binding.
+5. If you like, give it its own leather and gold: `SKIN` and `HEAD` (the spine and its stamp) in `js/bindings.js`, `SCENE` in `js/scenes.js`, `DRESS`, `LINES` and `MARBLE` in `js/covers.js`. Without them it gets a plain binding. `tools/covers.html` shows every cover side by side.
 
 ## Credits
 
