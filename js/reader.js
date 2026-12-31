@@ -55,6 +55,10 @@ export class Reader {
     const inner = board(); inner.append(this.plate(p)); this.leaves = [leaf(el("div", "cover", this.board), inner, 0)]; for (let n = 1; n <= p.pages; n += 2) this.leaves.push(leaf(page(n), page(n + 1), this.leaves.length)); for (const l of this.leaves.slice(1)) l.classList.add("paper");
     const back = board(); back.classList.add("rear"); this.book = el("div", "book", el("div", "spineface", this.art), back, el("div", "edges"), ...this.leaves); this.stage.replaceChildren(this.book);
   }
+  fetch(im) {   // without internet, a page that was never opened says so, and comes when the connection does
+    const src = im.dataset.src; im.removeAttribute("data-src"); im.src = src;
+    im.onerror = () => { const n = el("p", "lost", this.t("lost")); im.hidden = true; im.after(n); addEventListener("online", () => { n.remove(); im.hidden = false; im.src = src; }, { once: true }); };
+  }
   plate(p) {
     const t = this.t, n = el("div", "plate"), h = el("h2", "", p.name), s = el("p", "sub", p.title); h.id = "book-name"; if (p.lang) s.lang = p.lang;
     const go = el("p", "go", link(paper(p), t("read")), link(paper(p) + p.pdf, "PDF"), link(site(p), t("project"))); n.append(h, s, el("p", "", p.about[t.lang()]), el("p", "gild", p.gold[t.lang()]), go); return n;
@@ -64,7 +68,7 @@ export class Reader {
   place(now) {   // set every leaf where `side` says
     const n = this.turned, N = this.leaves.length; this.book.style.setProperty("--shift", (this.single ? (this.side % 2 ? .5 : -.5) : n ? 0 : -.5) * this.w + "px"); this.book.classList.toggle("now", !!now || calm());
     this.leaves.forEach((l, i) => { const t = i < n; l.style.transform = `translateZ(${(t ? i : N - i) * .6 + 1}px) rotateY(${t ? -180 : 0}deg)`; l.children[0].inert = i !== n; l.children[1].inert = i !== n - 1; });
-    for (const im of this.book.querySelectorAll("img[data-src]")) if (Math.abs(+im.dataset.page + 1 - (this.single ? this.side : n * 2 - .5)) <= 3.6) { im.src = im.dataset.src; im.removeAttribute("data-src"); }
+    for (const im of this.book.querySelectorAll("img[data-src]")) if (Math.abs(+im.dataset.page + 1 - (this.single ? this.side : n * 2 - .5)) <= 3.6) { this.fetch(im); }
     this.glass(false); this.status();
   }
   status() {

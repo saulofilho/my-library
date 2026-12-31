@@ -81,6 +81,10 @@ On a phone you start in the corner, the shelf below has three rows, and the desk
 <img src="img/readme/phone-desk.webp" width="260" alt="A bookplate on a phone">
 </p>
 
+## Install it
+
+Estante is an app: install it from the browser menu ("Install", or "Add to Home Screen" on a phone) and it opens in its own window, also without internet. `sw.js` lists the files it keeps; it is generated, and needs a rebuild when a file is added, renamed or removed. The pages of the books weigh 13 MB, so each one is kept after the first time it is opened.
+
 ## How it is made
 
 Plain HTML, CSS and JavaScript, with no framework and nothing to build before it runs. The wood, the leather and the gold are pixel art drawn in code on `<canvas>`, and the light falls in dithered steps. The library is a small WebGL scene that uses those same drawings as its textures; it is rendered small and dithered down to few colours. Without WebGL 2 the page starts at the shelf. The flight and the turning pages are CSS 3D transforms. If your system asks for less motion, the books open without flying.

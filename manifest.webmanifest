@@ -1,0 +1,18 @@
+{
+  "id": "/my-library/",
+  "name": "Estante",
+  "short_name": "Estante",
+  "description": "Fifteen technical papers by Saulo Filho as leather books on a dark library shelf. Each spine is tooled in gold with what its paper measured. Open one on the desk and turn its pages.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#3a1c10",
+  "theme_color": "#3a1c10",
+  "categories": ["books", "education"],
+  "icons": [
+    { "src": "icons/192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
